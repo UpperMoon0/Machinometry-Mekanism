@@ -12,6 +12,10 @@ import mekanism.common.tile.base.TileEntityMekanism;
 final class Platform {
     private Platform() {}
 
+    static net.minecraft.world.level.block.entity.BlockEntity controller(mekanism.common.tile.TileEntityBoundingBlock shell) {
+        return shell.getMainTile(shell.getBlockPos());
+    }
+
     static final NetworkSamples<ChemicalNetwork, Reading> FLOW =
             new NetworkSamples<>(1, network -> Reading.of(network.getPrevTransferAmount()));
 

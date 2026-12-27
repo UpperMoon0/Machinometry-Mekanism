@@ -36,10 +36,18 @@ final class LegacySnapshots {
         }
     }
 
-    static Reading factory(TileEntityFactory<?> factory) {
+    static Reading factory(TileEntityFactory<?> factory, boolean completions) {
         if (ACTIVE == null) return Reading.unavailable();
         try {
-            return lanes((boolean[]) ACTIVE.get(factory));
+            boolean[] states = (boolean[]) ACTIVE.get(factory);
+            if (!completions) return lanes(states);
+            if (states == null || states.length == 0 || factory.getTicksRequired() <= 0) return Reading.unavailable();
+            // CachedRecipe.process only resets progress on an active lane when finishProcessing runs.
+            int completed = 0;
+            for (int i = 0; i < states.length; i++) {
+                if (states[i] && (factory.getTicksRequired() == 1 || factory.getProgress(i) == 0)) completed++;
+            }
+            return Reading.of(completed, states.length);
         } catch (IllegalAccessException denied) {
             return Reading.unavailable();
         }

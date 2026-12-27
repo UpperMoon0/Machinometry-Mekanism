@@ -12,7 +12,7 @@ def require(condition, message):
 
 def check(path, version):
     old = version == '1.12.2'
-    expected = 14 if old else 34
+    expected = 14 if old else 37
     assets = 'assets/machinometry_mekanism/'
     recipes = assets + 'recipes/' if old else 'data/machinometry_mekanism/recipes/'
     with ZipFile(path) as jar:
@@ -31,6 +31,11 @@ def check(path, version):
         require(len(meters) == expected, f'Found {len(meters)} recipes instead of {expected}')
         require(meters == keys(assets + 'blockstates/'), 'Blockstates and recipes differ')
         if not old:
+            config = 'machinometry_mekanism.mixins.json'
+            require('MixinConfigs: ' + config in jar.read('META-INF/MANIFEST.MF').decode(), 'Missing SPS hook manifest')
+            require(json.loads(jar.read(config))['mixins'] == ['SpsTransfer'], 'Missing SPS transfer hook')
+            require('com/nstut/machinometry/mekanism/mixin/SpsTransfer.class' in entries, 'Missing SPS hook class')
+            require('com/nstut/machinometry/mekanism/SpsTotals.class' in entries, 'Missing SPS ledger')
             require(meters == keys('data/machinometry_mekanism/loot_tables/blocks/'), 'Loot tables differ')
         for meter in sorted(meters):
             recipe = json.loads(jar.read(recipes + meter + '.json'))

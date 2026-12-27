@@ -88,4 +88,34 @@ public final class ChemicalTest {
     public static void fissionLifecycle(GameTestHelper helper) {
         IndustrialFixtures.reactor(helper, data -> data.fuelTank.setStack(MekanismGases.FISSILE_FUEL.getStack(20)));
     }
+
+    @GameTest(template = "bench", timeoutTicks = 200)
+    public static void steamProduction(GameTestHelper helper) {
+        IndustrialFixtures.boiler(helper, data -> data.waterTank.setStack(
+                new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 2000)));
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 200)
+    public static void turbineLifecycle(GameTestHelper helper) {
+        IndustrialFixtures.turbine(helper, data -> {
+            var steam = data.gasTank;
+            steam.setStack(MekanismGases.STEAM.getStack(steam.getCapacity()));
+        }, data -> data.gasTank.setEmpty());
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 120)
+    public static void minerCasing(GameTestHelper helper) {
+        IndustrialFixtures.miner(helper);
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 210)
+    public static void antimatterProduction(GameTestHelper helper) {
+        int input = mekanism.common.config.MekanismConfig.general.spsInputPerAntimatter.get();
+        var cost = mekanism.common.config.MekanismConfig.general.spsEnergyPerInput.get();
+        IndustrialFixtures.sps(helper, input, (data, port) -> {
+            data.inputTank.setStack(MekanismGases.POLONIUM.getStack(input));
+            helper.assertTrue(data.canSupplyCoilEnergy(port), "SPS coil is not connected");
+            data.supplyCoilEnergy(port, cost.multiply(input));
+        });
+    }
 }

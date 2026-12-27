@@ -5,7 +5,7 @@ import re
 
 
 def verify(text, benchmark):
-    expected = 5 if benchmark else 4
+    expected = 9 if benchmark else 8
     if not re.search(rf"\bAll {expected} required tests passed\b", text):
         raise SystemExit(f"No confirmation that all {expected} required tests passed")
     if "Mixin apply failed" in text or "MixinInitialisationError" in text:

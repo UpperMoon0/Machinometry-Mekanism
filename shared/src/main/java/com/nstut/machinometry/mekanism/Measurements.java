@@ -39,6 +39,11 @@ final class Measurements {
 
     static Reading read(Dial dial, BlockEntity target) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
+        // The miner occupies 3 x 2 x 3 blocks. Resolve a casing before checking controller security.
+        if (dial == Dial.MINER_REMAINING && target instanceof mekanism.common.tile.TileEntityBoundingBlock shell) {
+            target = Platform.controller(shell);
+            if (!(target instanceof TileEntityDigitalMiner) || target.isRemoved()) return unavailable();
+        }
         long tick = target.getLevel().getGameTime();
         if (target instanceof TileEntityPressurizedTube tube && dial == Dial.CHEMICAL_FLOW) {
             var transmitter = tube.getTransmitter();

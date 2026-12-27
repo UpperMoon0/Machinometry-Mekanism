@@ -40,7 +40,9 @@ final class Measurements {
     private static final NetworkSamples<EnergyNetwork, Reading> EMISSION =
             new NetworkSamples<>(1, LegacySnapshots::emission);
     private static final NetworkSamples<TileEntityFactory<?>, Reading> LANES =
-            new NetworkSamples<>(1, LegacySnapshots::factory);
+            new NetworkSamples<>(1, factory -> LegacySnapshots.factory(factory, false));
+    private static final NetworkSamples<TileEntityFactory<?>, Reading> CYCLES =
+            new NetworkSamples<>(1, factory -> LegacySnapshots.factory(factory, true));
 
     static Reading read(Dial dial, TileEntity target) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
@@ -71,6 +73,8 @@ final class Measurements {
         }
         if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityDigitalMiner)
             return of(((TileEntityDigitalMiner) tile).getToMine());
+        if (dial == Dial.FACTORY_CYCLES && tile instanceof TileEntityFactory<?>)
+            return CYCLES.read((TileEntityFactory<?>) tile, tick);
         if (dial == Dial.FACTORY_LANES && tile instanceof TileEntityFactory<?>)
             return LANES.read((TileEntityFactory<?>) tile, tick);
         if (tile instanceof TileEntityFactory<?> && dial == Dial.FACTORY_POWER)
@@ -128,9 +132,13 @@ final class Measurements {
         }
         if (data instanceof EvaporationMultiblockData && dial == Dial.EVAPORATION_RATE)
             return of(((EvaporationMultiblockData) data).lastGain);
-        if (data instanceof SPSMultiblockData && dial == Dial.ANTIMATTER_STOCK) {
+        if (data instanceof SPSMultiblockData) {
             SPSMultiblockData sps = (SPSMultiblockData) data;
-            return of(sps.outputTank.getStored(), sps.outputTank.getCapacity());
+            if (dial == Dial.ANTIMATTER_STOCK) return of(sps.outputTank.getStored(), sps.outputTank.getCapacity());
+            if (!(sps instanceof SpsTotals.Source)) return unavailable();
+            SpsTotals totals = ((SpsTotals.Source) sps).machinometry$totals();
+            if (dial == Dial.SPS_PROCESSING) return of(totals.consumed());
+            if (dial == Dial.ANTIMATTER_RATE) return of(totals.produced());
         }
         return MekanismMeters.generators ? Generators.formed(dial, data) : unavailable();
     }

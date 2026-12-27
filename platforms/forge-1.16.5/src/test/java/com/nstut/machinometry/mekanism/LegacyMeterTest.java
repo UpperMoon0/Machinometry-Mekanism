@@ -29,6 +29,19 @@ public class LegacyMeterTest {
                 .getDeclaredField("prevTransferAmount").getType());
     }
 
+    @Test public void separatesSpsConsumptionFromAcceptedOutput() {
+        SpsTotals totals = new SpsTotals();
+        totals.removed(11);
+        totals.inserted(false, 2, 0);
+        assertEquals(0, totals.produced());
+        totals.inserted(true, 2, 1);
+        assertEquals(11, totals.consumed());
+        assertEquals(1, totals.produced());
+        totals.beginTick();
+        assertEquals(0, totals.consumed());
+        assertEquals(0, totals.produced());
+    }
+
     @Test public void everyDialHasAUniqueModelAndPlacementStates() {
         Set<String> ids = new HashSet<>();
         for (Dial dial : Dial.values()) {

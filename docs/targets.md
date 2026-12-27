@@ -5,7 +5,7 @@ The [official version history](https://modrinth.com/mod/mekanism/versions) and [
 | Minecraft | Upstream release | Addon status |
 | --- | --- | --- |
 | Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | Legacy candidate with 14 instruments. Uses gas network emissions, infuser storage and native joules. |
-| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | Legacy candidate with 34 instruments. Uses split chemical handlers and FloatingLong. |
+| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | Legacy candidate with 37 instruments. Uses split chemical handlers and FloatingLong. |
 | Forge 1.20.1 | [10.4.16.80](https://github.com/mekanism/Mekanism/tree/95b03e838aa94128596db42154a1527048372999) | Candidate. Targets the split chemical API and decimal joules. |
 | NeoForge 1.21.1 | [10.7.20.86](https://github.com/mekanism/Mekanism/tree/bc6b1f0458500a696efffc1cee165329140b7038) | Candidate. Targets unified chemicals and integer joules. |
 | Fabric 1.20.1 | No official release | The [unofficial port](https://modrinth.com/mod/mekanism-for-fabric) has beta versions only. The maintainer warns about instability and duplication. The transaction-based transfer path needs a separate adapter. |
@@ -22,6 +22,8 @@ All candidates depend on the specified Machinometry binary. Use the matching Jav
 ```
 
 The GameTests exercise simulated insertion, partial acceptance, the full alarm and removal on a real basic chemical tank. A second fixture offers twenty mB through a pressurized tube to a tank with only three mB free and checks every sampled tick for retries. A basic smelting factory processes two cobblestone in parallel and checks active lanes, energy draw, completed cycles against the actual stone output, and idle readings. A Mekanism Generators reactor forms in the test world, consumes its fuel, accumulates waste and loses its structure when one casing is removed. The gauges must distinguish stopped operation from an unavailable target.
+
+A working boiler turns 2,000 mB of water into steam. The test compares its tank with the sum of the measured production ticks. A two-blade industrial turbine must spin under steam, generate power, stop when drained and go unavailable when dismantled. A Digital Miner fixture checks access through the outer casing. The SPS fixture uses a real port and coil and supplies the configured energy and polonium for one mB of antimatter. It checks the two transfer totals separately from stored product.
 
 Regenerate recipes with `python tools/generate.py`. The foundation workshop in `tools/models` generates native-resolution housings. Run `python tools/check_assets.py` to validate them.
 

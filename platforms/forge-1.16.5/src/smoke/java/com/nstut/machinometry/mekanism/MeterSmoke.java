@@ -24,6 +24,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class MeterSmoke {
     static volatile boolean passed;
     private static int age;
+    private static int completed;
     private static BlockPos tank;
 
     private static void check(boolean valid, String message) {
@@ -41,6 +42,8 @@ public final class MeterSmoke {
         if (tank == null) tank = level.getSharedSpawnPos().offset(3, 4, 0);
         BlockPos machine = tank.east(2);
         BlockPos miner = machine.east(5);
+        if (age > 1)
+            completed += Measurements.read(Dial.FACTORY_CYCLES, level.getBlockEntity(machine)).value().intValueExact();
         if (++age == 1) {
             place(level, miner, "mekanism:digital_miner");
             ((mekanism.common.tile.machine.TileEntityDigitalMiner) level.getBlockEntity(miner)).onPlace();
@@ -87,6 +90,7 @@ public final class MeterSmoke {
             check(power.reading().available() && power.reading().value().signum() == 0, "Idle draw");
             com.nstut.machinometry.api.Reading lanes = Measurements.read(Dial.FACTORY_LANES, factory);
             check(lanes.available() && lanes.value().signum() == 0, "Factory lanes remained active");
+            check(completed == 2, "Expected two completed cycles, measured " + completed);
             System.out.println("MACHINOMETRY_MEKANISM_1165_TANK_FACTORY_PASS");
             passed = true;
         }
