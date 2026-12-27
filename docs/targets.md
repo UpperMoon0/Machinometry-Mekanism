@@ -4,15 +4,15 @@ The [official version history](https://modrinth.com/mod/mekanism/versions) and [
 
 | Minecraft | Upstream release | Addon status |
 | --- | --- | --- |
-| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | No matching Machinometry target. Legacy gas and energy grids use different APIs. |
-| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | No matching Machinometry target. Uses split chemical handlers and FloatingLong. |
+| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | Legacy candidate with 12 instruments. Uses gas network emissions, infuser storage and native joules. |
+| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | Legacy candidate with 31 instruments. Uses split chemical handlers and FloatingLong. |
 | Forge 1.20.1 | [10.4.16.80](https://github.com/mekanism/Mekanism/tree/95b03e838aa94128596db42154a1527048372999) | Candidate. Targets the split chemical API and decimal joules. |
 | NeoForge 1.21.1 | [10.7.20.86](https://github.com/mekanism/Mekanism/tree/bc6b1f0458500a696efffc1cee165329140b7038) | Candidate. Targets unified chemicals and integer joules. |
 | Fabric 1.20.1 | No official release | The [unofficial port](https://modrinth.com/mod/mekanism-for-fabric) has beta versions only. The maintainer warns about instability and duplication. The transaction-based transfer path needs a separate adapter. |
 | Fabric 1.21.1 | No official release | No compatible stable port identified. |
 | Fabric or NeoForge 26.1.2 and 26.2 | No official release | No matching Mekanism artifact. A later 26.4.1 alpha cannot establish compatibility. |
 
-Both candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.0. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
+All candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.0. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
 
 ```sh
 ./gradlew -p platforms/neoforge-1.21.1 build
@@ -25,7 +25,11 @@ The GameTests exercise simulated insertion, partial acceptance, the full alarm a
 
 Regenerate recipes with `python tools/generate.py`. The foundation workshop in `tools/models` generates native-resolution housings. Run `python tools/check_assets.py` to validate them.
 
-## Hook boundaries
+## Legacy tests
+
+Use the version-specific instructions for [1.12.2](../platforms/forge-1.12.2) and [1.16.5](../platforms/forge-1.16.5). Both have opt-in integrated-world fixtures. The dedicated GameTests and tank benchmark above apply to the 1.20.1 and 1.21.1 projects.
+
+## Hook boundaries for 1.20.1 and 1.21.1
 
 - Both versions of EnergyNetwork keep the result of tickEmit in a private prevTransferAmount field. Public getFlowInfo returns localized, rounded text. A read-only accessor retains native precision. Tube networks expose getPrevTransferAmount directly.
 - SPSMultiblockData.tick may report fractional work without consuming a whole mB. Its private process method returns the actual input removed. The adapter records that return value and observes the single outputTank.insert call, preserving its original arguments, remainder and execution mode. The caller can immediately eject the output, which is why the storage reading cannot establish production.

@@ -1,0 +1,33 @@
+package com.nstut.machinometry.mekanism;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.block.Block;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+@Mod(modid = MekanismMeters.ID, name = "Machinometry: Mekanism", version = "0.0.1",
+        dependencies = "required-after:machinometry@[0.1.0,);required-after:mekanism@[1.12.2-9.8.3.390,)",
+        acceptedMinecraftVersions = "[1.12.2]")
+@Mod.EventBusSubscriber(modid = MekanismMeters.ID)
+public final class MekanismMeters {
+    static final String ID = "machinometry_mekanism";
+    static final List<Block> BLOCKS = new ArrayList<>();
+
+    @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
+        for (Dial dial : Dial.values()) {
+            Block meter = dial.create().setRegistryName(ID, dial.path)
+                    .setTranslationKey(ID + "." + dial.path).setCreativeTab(CreativeTabs.REDSTONE);
+            event.getRegistry().register(meter);
+            BLOCKS.add(meter);
+        }
+    }
+    @SubscribeEvent public static void items(RegistryEvent.Register<Item> event) {
+        for (Block block : BLOCKS)
+            event.getRegistry().register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
+    }
+}

@@ -10,21 +10,25 @@ Mount a gauge on a factory, cable or reactor and see how it is behaving from the
 
 ## Installation
 
-This project is in development. No combination has completed gameplay acceptance yet. The table lists the dependency versions selected for testing.
+This project is in development. The table lists the candidate builds and matching dependencies. Gameplay testing is still in progress.
 
 | Minecraft | Loader | Java | Machinometry | Mekanism |
 | --- | --- | --- | --- | --- |
+| 1.12.2 | Forge 14.23.5.2864 | 8 | 0.1.0 | 9.8.3.390 |
+| 1.16.5 | Forge 36.2.42 | 8 | 0.1.0 | 10.1.2.457 |
 | 1.20.1 | Forge 47.3.12 | 17 | 0.1.0 | 10.4.16.80 |
 | 1.21.1 | NeoForge 21.1.240 | 21 | 0.1.0 | 10.7.20.86 |
 
 Install matching builds of [Machinometry](https://github.com/UpperMoon0/Machinometry), [Mekanism](https://modrinth.com/mod/mekanism) and this addon on both server and client. For reactors, turbines and generators, include the matching Mekanism Generators module. The other Machinometry addons are independent.
 
+Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2) has 12 instruments for gas, infusion, factory power, activity, cables, matrices, boilers and evaporation. [Forge 1.16.5](platforms/forge-1.16.5) has 31, including separate chemical types, reactor instruments and public QIO storage. The [instrument guide](docs/instruments.md) lists the differences.
+
 ## First reading
 
-1. Craft a Chemical Tank Gauge with osmium, glass, a comparator, a basic circuit, infused alloy and gold. The recipe book or a recipe viewer shows the arrangement.
-2. Place the gauge against the side of a public basic chemical tank. The dial faces away from the tank. Fill it with hydrogen.
+1. Craft a Chemical Tank Gauge or, on 1.12.2, a Gas Tank Gauge. The recipe book or a recipe viewer shows the arrangement.
+2. Place the gauge against the side of a public basic chemical tank or a 1.12.2 gas tank. The dial faces away from the tank. Fill it with hydrogen.
 3. Use the gauge to inspect the exact amount, recent mean and alarm threshold. Sneak and use it to change the threshold in ten percentage point steps. Zero disables the alarm.
-4. Connect a comparator for a signal from 0 to 15. The warning lamp and direct redstone signal activate at the threshold, which starts at 100%.
+4. Connect a comparator for a signal from 0 to 15. The direct redstone signal activates at the threshold, which starts at 100%.
 
 On a matrix, put an input meter on one port and an output meter on another. Simultaneous charging and discharge can produce a steady stored amount while both meters show activity.
 

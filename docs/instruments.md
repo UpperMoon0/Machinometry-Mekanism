@@ -1,5 +1,12 @@
 # Instrument guide
 
+## Choosing a version
+
+The full catalogue below describes Minecraft 1.20.1 and 1.21.1. Earlier versions have these differences.
+
+- **1.16.5** uses the split gas, infusion, pigment and slurry system. Factory power is available. Factory lane and cycle counters, cable flow, SPS processing, antimatter production and miner progress are absent. Cable buffer and antimatter stock remain available.
+- **1.12.2** provides the Gas Tank Gauge, Chemical Flow Meter for gas tubes, Infusion Tank Gauge for the Metallurgic Infuser, Cable Buffer, Matrix Capacity, Matrix Input and Output, Factory Power, Machine Activity, Boiler Temperature, Boiler Rate and Evaporation Rate. Read the direct redstone signal for threshold alarms. The housing uses a static finish.
+
 Attach the back of the gauge to the target. Use a formed casing or port for multiblocks. A meter marked per tick samples every game tick. Other displays sample every ten ticks. The average covers up to 60 available samples. Exact readings can exceed the scale of the needle.
 
 ## Chemical handling

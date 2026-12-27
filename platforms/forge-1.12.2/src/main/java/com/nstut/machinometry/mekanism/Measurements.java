@@ -1,0 +1,78 @@
+package com.nstut.machinometry.mekanism;
+
+import com.nstut.machinometry.api.NetworkSamples;
+import com.nstut.machinometry.api.Reading;
+import mekanism.common.base.IActiveState;
+import mekanism.common.security.ISecurityTile;
+import mekanism.common.tier.GasTankTier;
+import mekanism.common.tile.*;
+import mekanism.common.tile.transmitter.TileEntityPressurizedTube;
+import mekanism.common.tile.transmitter.TileEntityTransmitter;
+import mekanism.common.transmitters.grid.EnergyNetwork;
+import mekanism.common.transmitters.grid.GasNetwork;
+import mekanism.common.util.SecurityUtils;
+import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.fml.relauncher.Side;
+import static com.nstut.machinometry.api.Reading.*;
+
+final class Measurements {
+    private static final NetworkSamples<GasNetwork, Reading> GAS =
+            new NetworkSamples<>(1, n -> of(n.prevTransferAmount));
+    // EnergyNetwork.getPower() reports the previous buffer times 20, not committed flow.
+    private static final NetworkSamples<EnergyNetwork, Reading> BUFFER =
+            new NetworkSamples<>(1, n -> of(n.getBuffer().amount, n.getCapacityAsDouble()));
+
+    static Reading read(Dial dial, TileEntity tile) {
+        if (tile == null || tile.isInvalid() || tile.getWorld() == null) return unavailable();
+        if (tile instanceof ISecurityTile && SecurityUtils.getSecurity((ISecurityTile) tile, Side.SERVER)
+                != ISecurityTile.SecurityMode.PUBLIC) return unavailable();
+        long tick = tile.getWorld().getTotalWorldTime();
+        if (dial == Dial.CHEMICAL_FLOW && tile instanceof TileEntityPressurizedTube) {
+            TileEntityPressurizedTube tube = (TileEntityPressurizedTube) tile;
+            return tube.getTransmitter().hasTransmitterNetwork()
+                    ? GAS.read(tube.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+        }
+        if (dial == Dial.CABLE_BUFFER && tile instanceof TileEntityTransmitter<?, ?, ?>) {
+            // The concrete cable implements optional RF interfaces. Only resolve its network.
+            TileEntityTransmitter<?, ?, ?> cable = (TileEntityTransmitter<?, ?, ?>) tile;
+            if (!cable.getTransmitter().hasTransmitterNetwork()) return unavailable();
+            Object network = cable.getTransmitter().getTransmitterNetwork();
+            return network instanceof EnergyNetwork ? BUFFER.read((EnergyNetwork) network, tick) : unavailable();
+        }
+        if (dial == Dial.GAS_TANK && tile instanceof TileEntityGasTank) {
+            TileEntityGasTank gas = (TileEntityGasTank) tile;
+            if (gas.tier == GasTankTier.CREATIVE) return unavailable();
+            return of(gas.gasTank.getStored(), gas.gasTank.getMaxGas());
+        }
+        if (dial == Dial.INFUSION_TANK && tile instanceof TileEntityMetallurgicInfuser) {
+            TileEntityMetallurgicInfuser infuser = (TileEntityMetallurgicInfuser) tile;
+            return of(infuser.infuseStored.getAmount(), infuser.MAX_INFUSE);
+        }
+        if (dial == Dial.FACTORY_POWER && tile instanceof TileEntityFactory)
+            return of(((TileEntityFactory) tile).lastUsage);
+        if (dial == Dial.MACHINE_ACTIVITY && tile instanceof IActiveState)
+            return of(((IActiveState) tile).getActive() ? 1 : 0);
+        if (tile instanceof TileEntityInductionCasing) {
+            TileEntityInductionCasing matrix = (TileEntityInductionCasing) tile;
+            if (matrix.structure == null) return unavailable();
+            switch (dial) {
+                case MATRIX_CAPACITY: return of(matrix.getEnergy(), matrix.getMaxEnergy());
+                case MATRIX_INPUT: return of(matrix.getLastInput(), matrix.getTransferCap());
+                case MATRIX_OUTPUT: return of(matrix.getLastOutput(), matrix.getTransferCap());
+                default: return unavailable();
+            }
+        }
+        if (tile instanceof TileEntityBoilerCasing) {
+            TileEntityBoilerCasing boiler = (TileEntityBoilerCasing) tile;
+            if (boiler.structure == null) return unavailable();
+            if (dial == Dial.BOILER_RATE) return of(boiler.getLastBoilRate());
+            if (dial == Dial.BOILER_TEMPERATURE) return of(TemperatureUnit.AMBIENT.convertToK(boiler.getTemperature(), true));
+        }
+        if (dial == Dial.EVAPORATION_RATE && tile instanceof TileEntityThermalEvaporationController) {
+            TileEntityThermalEvaporationController tower = (TileEntityThermalEvaporationController) tile;
+            return tower.structured ? of(tower.lastGain) : unavailable();
+        }
+        return unavailable();
+    }
+}
