@@ -21,7 +21,9 @@ Both candidates depend on the specified Machinometry binary. Use the matching Ja
 ./gradlew -p platforms/forge-1.20.1 -PgameTests runGameTestServer
 ```
 
-The GameTests exercise simulated insertion, partial acceptance, the full alarm and removal on a real basic chemical tank. A second fixture offers twenty mB through a pressurized tube to a tank with only three mB free and checks every sampled tick for retries. Regenerate recipes with `python tools/generate.py`. The foundation workshop in `tools/models` generates native-resolution housings. Run `python tools/check_assets.py` to validate them.
+The GameTests exercise simulated insertion, partial acceptance, the full alarm and removal on a real basic chemical tank. A second fixture offers twenty mB through a pressurized tube to a tank with only three mB free and checks every sampled tick for retries. A basic smelting factory processes two cobblestone in parallel and checks active lanes, energy draw, completed cycles against the actual stone output, and idle readings. A Mekanism Generators reactor forms in the test world, consumes its fuel, accumulates waste and loses its structure when one casing is removed. The gauges must distinguish stopped operation from an unavailable target.
+
+Regenerate recipes with `python tools/generate.py`. The foundation workshop in `tools/models` generates native-resolution housings. Run `python tools/check_assets.py` to validate them.
 
 ## Hook boundaries
 
@@ -30,7 +32,7 @@ The GameTests exercise simulated insertion, partial acceptance, the full alarm a
 - A formed IMultiblock exposes matrix, boiler, evaporation, reactor, turbine and SPS data. No discovery scan or controller lookup through unloaded chunks is necessary. Optional Generators classes are isolated behind loader checks.
 - QIO and transmitter displays share snapshots by object identity for one tick. QIO aggregate getters are used only for public frequencies. Security checks precede access to machine data.
 
-For a headless benchmark add `-PfactoryBenchmark` to the server command. The test places upward-facing probes on 10, 100 and 1,000 chemical tanks in one growing layout. Each stage checks that every reading is available and records the built-in 100-tick server sample window after 50 warmup ticks. The reported heap includes the whole game process, and server tick cost includes tank simulation. These figures do not measure client rendering or multiplayer traffic.
+For a headless benchmark add `-PfactoryBenchmark` to the server command. The test places upward-facing probes on 10, 100 and 1,000 chemical tanks in one growing layout. Each stage checks that every reading is available and records the built-in 100-tick server sample window after 50 warmup ticks. The reported heap includes the whole game process, and server tick cost includes tank simulation. The smaller stages can overlap the factory and reactor GameTests. Use an idle host and the same fixture set for comparisons. These figures do not measure client rendering or multiplayer traffic.
 
 Maven dependency versions include the Mekanism build number. The loader reads three-component versions from the upstream manifests, so the minimum runtime versions are 10.4.16 and 10.7.20 respectively.
 

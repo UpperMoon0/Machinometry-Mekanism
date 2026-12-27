@@ -93,4 +93,14 @@ public final class ChemicalTest {
             helper.succeed();
         });
     }
+
+    @GameTest(template = "bench", timeoutTicks = 400)
+    public static void simultaneousSmelting(GameTestHelper helper) {
+        IndustrialFixtures.smelt(helper);
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 200)
+    public static void fissionLifecycle(GameTestHelper helper) {
+        IndustrialFixtures.reactor(helper, data -> data.fuelTank.setStack(MekanismChemicals.FISSILE_FUEL.asStack(20)));
+    }
 }
