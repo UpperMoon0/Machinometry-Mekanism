@@ -4,6 +4,10 @@ Mount a gauge on a factory, cable or reactor and see how it is behaving from the
 
 [Instrument guide](docs/instruments.md) · [Changelog](CHANGELOG.md) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
+![Six working gauges for shaft speed, ME cell occupancy, bytes, crafting CPUs, chemical volume and storage network activity](docs/workshop.png)
+
+*Create, Applied Energistics 2, Mekanism and Refined Storage instruments running together on NeoForge 1.21.1.*
+
 ## Installation
 
 This project is in development. No combination has completed gameplay acceptance yet. The table lists the dependency versions selected for testing.
