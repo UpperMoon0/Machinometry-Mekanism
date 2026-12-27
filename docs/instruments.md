@@ -39,7 +39,7 @@ The reactor, turbine and generator meters require Mekanism Generators.
 | Fusion Plasma | Plasma temperature in kelvin. |
 | Fusion Injection Setting | Configured injection limit, in mB/t. Actual injection can be lower. |
 | Turbine Display Rotation | The turbine's animation speed as a percentage. The display follows Mekanism's update tolerance. |
-| Turbine Production | Native turbine production rate in J/t relative to maximum production. |
+| Turbine Production | Estimated J/t relative to maximum production. Mekanism truncates flow for its display, so this estimate can differ from energy added to the buffer. |
 | Boiler Temperature, Boiler Rate | Thermoelectric boiler temperature in kelvin and the last boil rate in mB/t. |
 
 ## Processing and logistics

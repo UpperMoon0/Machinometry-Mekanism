@@ -46,10 +46,10 @@ def chassis(family):
         box([6, 1, 2.5], [10, 2, 4], "lamp"),
     ]
     if family == "reactor":
-        for z in (6, 9, 12):
+        for z in (6.25, 9, 12):
             elements.append(box([1.5, 1.5, z], [14.5, 14.5, z+1], "trim"))
     if family == "thermal":
-        for z in (6, 8, 10, 12):
+        for z in (6.25, 8, 10, 12):
             elements.append(box([2, 1, z], [14, 15, z+0.75], "steel"))
     if family == "qio":
         elements.append(box([7, 13, 6], [9, 15, 14], "accent"))
@@ -134,7 +134,7 @@ def main():
         family, color, circuit, alloy = FAMILIES[group]
         index = i - (0, 7, 14, 22, 27, 30, 35)[group]
         label = name.replace("_", " ").title().replace("Qio", "QIO").replace("Sps", "SPS").replace(" Fe", " FE")
-        label = {"evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
+        label = {"turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
         lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if "/t" in unit else " Gauge")
         face(texture / (dial+".png"), labels[i], unit, color)
         write(ASSETS / "models/block" / (dial+".json"),

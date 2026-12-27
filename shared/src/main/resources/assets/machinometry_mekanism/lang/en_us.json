@@ -39,7 +39,7 @@
   "block.machinometry_mekanism.fusion_plasma": "Fusion Plasma Gauge",
   "block.machinometry_mekanism.fusion_injection": "Fusion Injection Setting Meter",
   "block.machinometry_mekanism.turbine_rotation": "Turbine Display Rotation Gauge",
-  "block.machinometry_mekanism.turbine_production": "Turbine Production Meter",
+  "block.machinometry_mekanism.turbine_production": "Estimated Turbine Production Meter",
   "block.machinometry_mekanism.boiler_temperature": "Boiler Temperature Gauge",
   "block.machinometry_mekanism.boiler_rate": "Boiler Rate Meter",
   "block.machinometry_mekanism.evaporation_rate": "Estimated Evaporation Rate Meter",
