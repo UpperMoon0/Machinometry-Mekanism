@@ -35,7 +35,7 @@ abstract class SpsTransfer implements SpsTotals.Source {
     // The fractional lastProcessed is not a transfer. Measure the one real
     // output insertion before automatic ejection can empty the output tank.
     @Redirect(method = "process", require = 1, allow = 1, at = @At(value = "INVOKE",
-            target = "Lmekanism/api/chemical/IChemicalTank;insert:(Lmekanism/api/chemical/ChemicalStack;"
+            target = "Lmekanism/api/chemical/IChemicalTank;insert(Lmekanism/api/chemical/ChemicalStack;"
                     + "Lmekanism/api/Action;Lmekanism/api/AutomationType;)Lmekanism/api/chemical/ChemicalStack;"))
     private ChemicalStack machinometry$insert(IChemicalTank tank, ChemicalStack offered, Action action, AutomationType type) {
         long amount = offered.getAmount();
