@@ -96,3 +96,4 @@ tasks.withType(JavaExec).matching { it.name in ["runClient", "runServer"] }.conf
         }
     }
 }
+dependencies { testImplementation 'junit:junit:4.13.2' }

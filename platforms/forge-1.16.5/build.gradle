@@ -74,3 +74,4 @@ if (providers.gradleProperty('smoke').isPresent()) {
         property 'machinometry_mekanism.smoke', 'true'
     }
 }
+dependencies { testImplementation 'junit:junit:4.13.2' }
