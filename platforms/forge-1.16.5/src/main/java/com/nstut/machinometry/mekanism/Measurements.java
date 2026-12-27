@@ -1,0 +1,121 @@
+package com.nstut.machinometry.mekanism;
+
+import com.nstut.machinometry.api.NetworkSamples;
+import com.nstut.machinometry.api.Reading;
+import mekanism.api.chemical.IChemicalTank;
+import mekanism.api.chemical.gas.attribute.GasAttributes.Radiation;
+import mekanism.api.chemical.merged.MergedChemicalTank;
+import mekanism.common.content.boiler.BoilerMultiblockData;
+import mekanism.common.content.evaporation.EvaporationMultiblockData;
+import mekanism.common.content.matrix.MatrixMultiblockData;
+import mekanism.common.content.network.BoxedChemicalNetwork;
+import mekanism.common.content.network.EnergyNetwork;
+import mekanism.common.content.qio.*;
+import mekanism.common.content.sps.SPSMultiblockData;
+import mekanism.common.integration.energy.EnergyCompatUtils.EnergyType;
+import mekanism.common.lib.multiblock.*;
+import mekanism.common.lib.security.SecurityMode;
+import mekanism.common.tier.ChemicalTankTier;
+import mekanism.common.tile.TileEntityChemicalTank;
+import mekanism.common.tile.base.TileEntityMekanism;
+import mekanism.common.tile.factory.TileEntityFactory;
+import mekanism.common.tile.transmitter.*;
+import mekanism.common.util.SecurityUtils;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.api.distmarker.Dist;
+import static com.nstut.machinometry.api.Reading.*;
+
+final class Measurements {
+    private static final NetworkSamples<BoxedChemicalNetwork, Reading> FLOW =
+            new NetworkSamples<>(1, n -> of(n.getPrevTransferAmount()));
+    private static final NetworkSamples<EnergyNetwork, Reading> BUFFER =
+            new NetworkSamples<>(1, n -> of(n.getBuffer(), n.getCapacityAsFloatingLong()));
+    private static final NetworkSamples<QIOFrequency, Reading> STOCK =
+            new NetworkSamples<>(1, q -> of(q.getTotalItemCount(), q.getTotalItemCountCapacity()));
+    private static final NetworkSamples<QIOFrequency, Reading> TYPES =
+            new NetworkSamples<>(1, q -> of(q.getTotalItemTypes(false), q.getTotalItemTypeCapacity()));
+
+    static Reading read(Dial dial, TileEntity target) {
+        if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
+        long tick = target.getLevel().getGameTime();
+        if (dial == Dial.CHEMICAL_FLOW && target instanceof TileEntityPressurizedTube) {
+            TileEntityPressurizedTube tube = (TileEntityPressurizedTube) target;
+            return tube.getTransmitter().hasTransmitterNetwork()
+                    ? FLOW.read(tube.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+        }
+        if (dial == Dial.CABLE_BUFFER && target instanceof TileEntityUniversalCable) {
+            TileEntityUniversalCable cable = (TileEntityUniversalCable) target;
+            return cable.getTransmitter().hasTransmitterNetwork()
+                    ? BUFFER.read(cable.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+        }
+        if (!(target instanceof TileEntityMekanism)) return unavailable();
+        TileEntityMekanism tile = (TileEntityMekanism) target;
+        if (SecurityUtils.getSecurity(tile, Dist.DEDICATED_SERVER) != SecurityMode.PUBLIC) return unavailable();
+        if (dial == Dial.MACHINE_ACTIVITY && tile.isActivatable()) return of(tile.getActive() ? 1 : 0);
+        if (dial == Dial.GENERATOR_OUTPUT && MekanismMeters.generators) return Generators.output(tile);
+        if (tile instanceof IMultiblock<?>) {
+            MultiblockData data = ((IMultiblock<?>) tile).getMultiblock();
+            return data.isFormed() ? formed(dial, data) : unavailable();
+        }
+        if (tile instanceof TileEntityFactory<?> && dial == Dial.FACTORY_POWER)
+            return of(((TileEntityFactory<?>) tile).getLastUsage());
+        if (tile instanceof IQIOFrequencyHolder) {
+            QIOFrequency qio = ((IQIOFrequencyHolder) tile).getQIOFrequency();
+            if (qio == null || !qio.isPublic()) return unavailable();
+            if (dial == Dial.QIO_STORAGE) return STOCK.read(qio, tick);
+            if (dial == Dial.QIO_TYPES) return TYPES.read(qio, tick);
+        }
+        if (tile instanceof TileEntityChemicalTank) {
+            TileEntityChemicalTank tank = (TileEntityChemicalTank) tile;
+            if (tank.getTier() == ChemicalTankTier.CREATIVE) return unavailable();
+            if (dial == Dial.CHEMICAL_TANK) {
+                MergedChemicalTank merged = tank.getChemicalTank();
+                MergedChemicalTank.Current current = merged.getCurrent();
+                IChemicalTank<?, ?> active = current == MergedChemicalTank.Current.EMPTY
+                        ? tank.getGasTank() : merged.getTankFromCurrent(current);
+                return of(active.getStored(), active.getCapacity());
+            }
+        }
+        Iterable<? extends IChemicalTank<?, ?>> tanks;
+        switch (dial) {
+            case GAS_TANK:
+            case RADIOACTIVE_CONTENT: tanks = tile.getGasTanks(null); break;
+            case INFUSION_TANK: tanks = tile.getInfusionTanks(null); break;
+            case PIGMENT_TANK: tanks = tile.getPigmentTanks(null); break;
+            case SLURRY_TANK: tanks = tile.getSlurryTanks(null); break;
+            default: return unavailable();
+        }
+        Counters.Tanks total = new Counters.Tanks();
+        for (IChemicalTank<?, ?> tank : tanks) {
+            boolean include = dial != Dial.RADIOACTIVE_CONTENT || tank.getStack().has(Radiation.class);
+            total.add(include ? tank.getStored() : 0, tank.getCapacity());
+        }
+        return total.reading();
+    }
+
+    private static Reading formed(Dial dial, MultiblockData data) {
+        if (data instanceof MatrixMultiblockData) {
+            MatrixMultiblockData matrix = (MatrixMultiblockData) data;
+            switch (dial) {
+                case MATRIX_CAPACITY: return of(matrix.getEnergy(), matrix.getStorageCap());
+                case MATRIX_INPUT: return of(matrix.getLastInput(), matrix.getTransferCap());
+                case MATRIX_OUTPUT: return of(matrix.getLastOutput(), matrix.getTransferCap());
+                case MATRIX_OUTPUT_FE: return of(EnergyType.FORGE.convertToAsFloatingLong(matrix.getLastOutput()),
+                        EnergyType.FORGE.convertToAsFloatingLong(matrix.getTransferCap()));
+                default: return unavailable();
+            }
+        }
+        if (data instanceof BoilerMultiblockData) {
+            BoilerMultiblockData boiler = (BoilerMultiblockData) data;
+            if (dial == Dial.BOILER_TEMPERATURE) return of(boiler.heatCapacitor.getTemperature());
+            if (dial == Dial.BOILER_RATE) return of(boiler.lastBoilRate);
+        }
+        if (data instanceof EvaporationMultiblockData && dial == Dial.EVAPORATION_RATE)
+            return of(((EvaporationMultiblockData) data).lastGain);
+        if (data instanceof SPSMultiblockData && dial == Dial.ANTIMATTER_STOCK) {
+            SPSMultiblockData sps = (SPSMultiblockData) data;
+            return of(sps.outputTank.getStored(), sps.outputTank.getCapacity());
+        }
+        return MekanismMeters.generators ? Generators.formed(dial, data) : unavailable();
+    }
+}

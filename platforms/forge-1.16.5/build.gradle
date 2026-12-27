@@ -1,0 +1,66 @@
+plugins { id 'java'; id 'maven-publish'; id 'net.minecraftforge.gradle' version '6.0.43' }
+group = 'com.nstut'; version = '0.0.1'
+base { archivesName = 'machinometry-mekanism-forge-1.16.5' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(17); withSourcesJar() }
+sourceSets {
+    main.resources.srcDirs += ['../../shared/src/main/resources']
+}
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+    runs { client { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } }; server { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } } }
+}
+
+def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.0')
+def machinometryRepository = providers.gradleProperty('machinometryRepository')
+repositories {
+    if (machinometryRepository.isPresent()) {
+        maven {
+            url = uri(machinometryRepository.get())
+            content { includeGroup 'com.nstut' }
+        }
+    } else {
+        mavenLocal()
+        maven {
+            url = 'https://nstut.cloud/maven'
+            content { includeGroup 'com.nstut' }
+        }
+    }
+    mavenCentral()
+    maven {
+        url = 'https://modmaven.dev/'
+        content { includeGroup 'mekanism' }
+    }
+}
+dependencies {
+    implementation fg.deobf("com.nstut:machinometry-forge-1.16.5:${machinometryVersion}@jar")
+    implementation fg.deobf('mekanism:Mekanism:1.16.5-10.1.2.457')
+    implementation fg.deobf('mekanism:Mekanism:1.16.5-10.1.2.457:generators')
+
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.42'
+}
+tasks.withType(JavaCompile).configureEach { options.release = 8 }
+
+jar { manifest { attributes 'Implementation-Version': project.version } }
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifact(tasks.jar)
+            artifact(tasks.sourcesJar)
+            artifactId = base.archivesName.get()
+        }
+    }
+}
+jar.finalizedBy('reobfJar')
+tasks.withType(PublishToMavenLocal).configureEach { dependsOn 'reobfJar' }
+tasks.withType(PublishToMavenRepository).configureEach { dependsOn 'reobfJar' }
+jar { from('../../LICENSE') }
+tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+}
+if (providers.gradleProperty('smoke').isPresent()) {
+    sourceSets.main.java.srcDir 'src/smoke/java'
+    minecraft.runs.client {
+        workingDirectory project.file('build/smoke')
+        property 'machinometry_mekanism.smoke', 'true'
+    }
+}
