@@ -29,3 +29,7 @@ The GameTests exercise simulated insertion, partial acceptance, the full alarm a
 - SPSMultiblockData.tick may report fractional work without consuming a whole mB. Its private process method returns the actual input removed. The adapter records that return value and observes the single outputTank.insert call, preserving its original arguments, remainder and execution mode. The caller can immediately eject the output, which is why the storage reading cannot establish production.
 - A formed IMultiblock exposes matrix, boiler, evaporation, reactor, turbine and SPS data. No discovery scan or controller lookup through unloaded chunks is necessary. Optional Generators classes are isolated behind loader checks.
 - QIO and transmitter displays share snapshots by object identity for one tick. QIO aggregate getters are used only for public frequencies. Security checks precede access to machine data.
+
+For a headless benchmark add `-PfactoryBenchmark` to the server command. The test places upward-facing probes on 10, 100 and 1,000 chemical tanks in one growing layout. Each stage checks that every reading is available and records the built-in 100-tick server sample window after 50 warmup ticks. The reported heap includes the whole game process, and server tick cost includes tank simulation. These figures do not measure client rendering or multiplayer traffic.
+
+Maven dependency versions include the Mekanism build number. The loader reads three-component versions from the upstream manifests, so the minimum runtime versions are 10.4.16 and 10.7.20 respectively.

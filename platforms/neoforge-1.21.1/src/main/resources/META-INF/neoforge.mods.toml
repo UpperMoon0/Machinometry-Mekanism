@@ -31,14 +31,14 @@ side="BOTH"
 [[dependencies.machinometry_mekanism]]
 modId="mekanism"
 type="required"
-versionRange="[10.7.20.86,)"
+versionRange="[10.7.20,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.machinometry_mekanism]]
 modId="mekanismgenerators"
 type="optional"
-versionRange="[10.7.20.86,)"
+versionRange="[10.7.20,)"
 ordering="NONE"
 side="BOTH"
 

@@ -61,3 +61,7 @@ if (providers.gradleProperty("gameTests").isPresent()) {
     sourceSets.main.java.srcDir 'src/gametest/java'
     sourceSets.main.resources.srcDir 'src/gametest/resources'
 }
+if (providers.gradleProperty("factoryBenchmark").isPresent()) {
+    sourceSets.main.java.srcDir 'src/benchmark/java'
+    sourceSets.main.resources.srcDir 'src/benchmark/resources'
+}
