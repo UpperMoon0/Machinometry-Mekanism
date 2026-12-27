@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/matrix_output_fe",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

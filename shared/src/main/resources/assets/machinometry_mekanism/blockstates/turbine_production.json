@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,powered=true": {
+      "model": "machinometry_mekanism:block/turbine_production_alarm"
+    },
+    "facing=north,powered=false": {
+      "model": "machinometry_mekanism:block/turbine_production"
+    },
+    "facing=east,powered=true": {
+      "model": "machinometry_mekanism:block/turbine_production_alarm",
+      "y": 90
+    },
+    "facing=east,powered=false": {
+      "model": "machinometry_mekanism:block/turbine_production",
+      "y": 90
+    },
+    "facing=south,powered=true": {
+      "model": "machinometry_mekanism:block/turbine_production_alarm",
+      "y": 180
+    },
+    "facing=south,powered=false": {
+      "model": "machinometry_mekanism:block/turbine_production",
+      "y": 180
+    },
+    "facing=west,powered=true": {
+      "model": "machinometry_mekanism:block/turbine_production_alarm",
+      "y": 270
+    },
+    "facing=west,powered=false": {
+      "model": "machinometry_mekanism:block/turbine_production",
+      "y": 270
+    },
+    "facing=up,powered=true": {
+      "model": "machinometry_mekanism:block/turbine_production_alarm",
+      "x": 270
+    },
+    "facing=up,powered=false": {
+      "model": "machinometry_mekanism:block/turbine_production",
+      "x": 270
+    },
+    "facing=down,powered=true": {
+      "model": "machinometry_mekanism:block/turbine_production_alarm",
+      "x": 90
+    },
+    "facing=down,powered=false": {
+      "model": "machinometry_mekanism:block/turbine_production",
+      "x": 90
+    }
+  }
+}

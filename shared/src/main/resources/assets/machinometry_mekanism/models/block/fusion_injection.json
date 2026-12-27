@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/reactor_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/fusion_injection",
+    "accent": "machinometry_mekanism:block/reactor_band"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/machine_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/miner_remaining",
+    "accent": "machinometry_mekanism:block/machine_band"
+  }
+}

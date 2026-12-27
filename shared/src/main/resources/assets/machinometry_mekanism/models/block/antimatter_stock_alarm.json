@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/antimatter_stock",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

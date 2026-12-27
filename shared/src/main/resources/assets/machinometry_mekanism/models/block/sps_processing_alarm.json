@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/sps_processing",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

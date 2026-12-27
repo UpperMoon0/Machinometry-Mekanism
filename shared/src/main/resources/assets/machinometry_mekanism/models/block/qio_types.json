@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/qio_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/qio_types",
+    "accent": "machinometry_mekanism:block/qio_band"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/factory_power",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/coolant_level",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

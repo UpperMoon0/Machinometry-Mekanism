@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/sps_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/antimatter_stock",
+    "accent": "machinometry_mekanism:block/sps_band"
+  }
+}

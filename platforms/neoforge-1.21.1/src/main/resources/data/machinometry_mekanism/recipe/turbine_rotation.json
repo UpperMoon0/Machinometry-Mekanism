@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "ACS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "mekanism:ingot_osmium"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "S": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "mekanism:advanced_control_circuit"
+    },
+    "A": {
+      "item": "mekanism:alloy_reinforced"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "machinometry_mekanism:turbine_rotation",
+    "count": 1
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,powered=true": {
+      "model": "machinometry_mekanism:block/antimatter_rate_alarm"
+    },
+    "facing=north,powered=false": {
+      "model": "machinometry_mekanism:block/antimatter_rate"
+    },
+    "facing=east,powered=true": {
+      "model": "machinometry_mekanism:block/antimatter_rate_alarm",
+      "y": 90
+    },
+    "facing=east,powered=false": {
+      "model": "machinometry_mekanism:block/antimatter_rate",
+      "y": 90
+    },
+    "facing=south,powered=true": {
+      "model": "machinometry_mekanism:block/antimatter_rate_alarm",
+      "y": 180
+    },
+    "facing=south,powered=false": {
+      "model": "machinometry_mekanism:block/antimatter_rate",
+      "y": 180
+    },
+    "facing=west,powered=true": {
+      "model": "machinometry_mekanism:block/antimatter_rate_alarm",
+      "y": 270
+    },
+    "facing=west,powered=false": {
+      "model": "machinometry_mekanism:block/antimatter_rate",
+      "y": 270
+    },
+    "facing=up,powered=true": {
+      "model": "machinometry_mekanism:block/antimatter_rate_alarm",
+      "x": 270
+    },
+    "facing=up,powered=false": {
+      "model": "machinometry_mekanism:block/antimatter_rate",
+      "x": 270
+    },
+    "facing=down,powered=true": {
+      "model": "machinometry_mekanism:block/antimatter_rate_alarm",
+      "x": 90
+    },
+    "facing=down,powered=false": {
+      "model": "machinometry_mekanism:block/antimatter_rate",
+      "x": 90
+    }
+  }
+}

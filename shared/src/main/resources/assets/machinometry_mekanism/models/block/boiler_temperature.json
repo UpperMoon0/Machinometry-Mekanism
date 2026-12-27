@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/thermal_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/boiler_temperature",
+    "accent": "machinometry_mekanism:block/thermal_band"
+  }
+}

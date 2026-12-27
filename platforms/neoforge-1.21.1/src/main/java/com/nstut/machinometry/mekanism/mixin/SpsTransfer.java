@@ -1,0 +1,46 @@
+package com.nstut.machinometry.mekanism.mixin;
+
+import com.nstut.machinometry.mekanism.SpsTotals;
+import mekanism.api.Action;
+import mekanism.api.AutomationType;
+import mekanism.api.chemical.ChemicalStack;
+import mekanism.api.chemical.IChemicalTank;
+import mekanism.common.content.sps.SPSMultiblockData;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(value = SPSMultiblockData.class, remap = false)
+abstract class SpsTransfer implements SpsTotals.Source {
+    @Unique private final SpsTotals machinometry$totals = new SpsTotals();
+
+    @Override
+    public SpsTotals machinometry$totals() {
+        return machinometry$totals;
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void machinometry$reset(CallbackInfoReturnable<Boolean> callback) {
+        machinometry$totals.beginTick();
+    }
+
+    @Inject(method = "process", at = @At("RETURN"))
+    private void machinometry$consumed(CallbackInfoReturnable<Long> callback) {
+        machinometry$totals.removed(callback.getReturnValueJ());
+    }
+
+    // The fractional lastProcessed is not a transfer. Measure the one real
+    // output insertion before automatic ejection can empty the output tank.
+    @Redirect(method = "process", require = 1, allow = 1, at = @At(value = "INVOKE",
+            target = "Lmekanism/api/chemical/IChemicalTank;insert:(Lmekanism/api/chemical/ChemicalStack;"
+                    + "Lmekanism/api/Action;Lmekanism/api/AutomationType;)Lmekanism/api/chemical/ChemicalStack;"))
+    private ChemicalStack machinometry$insert(IChemicalTank tank, ChemicalStack offered, Action action, AutomationType type) {
+        long amount = offered.getAmount();
+        var remaining = tank.insert(offered, action, type);
+        machinometry$totals.inserted(action.execute(), amount, remaining.getAmount());
+        return remaining;
+    }
+}

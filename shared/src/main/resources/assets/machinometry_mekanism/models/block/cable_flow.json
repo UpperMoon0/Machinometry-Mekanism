@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/power_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/cable_flow",
+    "accent": "machinometry_mekanism:block/power_band"
+  }
+}

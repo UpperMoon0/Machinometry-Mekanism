@@ -1,0 +1,7 @@
+{
+  "parent": "machinometry_mekanism:block/thermal_case",
+  "textures": {
+    "face": "machinometry_mekanism:block/evaporation_rate",
+    "accent": "machinometry_mekanism:block/thermal_band"
+  }
+}

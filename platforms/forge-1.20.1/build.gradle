@@ -1,0 +1,67 @@
+plugins { id 'java'; id 'maven-publish'; id 'net.minecraftforge.gradle' version '6.0.43' }
+group = 'com.nstut'; version = '0.0.1'
+base { archivesName = 'machinometry-mekanism-forge-1.20.1' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(17); withSourcesJar() }
+sourceSets {
+    main.java.srcDirs += ['../../shared/src/main/java']
+    main.resources.srcDirs += ['../../shared/src/main/resources']
+    test.java.srcDirs += ['../../shared/src/test/java']
+}
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs { client { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } }; server { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } } }
+}
+
+def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.0')
+def machinometryRepository = providers.gradleProperty('machinometryRepository')
+repositories {
+    if (machinometryRepository.isPresent()) {
+        maven {
+            url = uri(machinometryRepository.get())
+            content { includeGroup 'com.nstut' }
+        }
+    } else {
+        mavenLocal()
+    }
+    mavenCentral()
+    maven {
+        url = 'https://modmaven.dev/'
+        content { includeGroup 'mekanism' }
+    }
+}
+dependencies {
+    implementation fg.deobf("com.nstut:machinometry-forge-1.20.1:${machinometryVersion}")
+    implementation fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80')
+    implementation fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80:generators')
+
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.12'
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+tasks.named('test') { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.release = 17 }
+
+jar { manifest { attributes 'Implementation-Version': project.version } }
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = base.archivesName.get()
+        }
+    }
+}
+jar.finalizedBy('reobfJar')
+jar { manifest { attributes 'MixinConfigs': 'machinometry_mekanism.mixins.json' } }
+minecraft.runs.configureEach { arg '--mixin.config=machinometry_mekanism.mixins.json' }
+minecraft.runs {
+    gameTestServer {
+        workingDirectory project.file('run')
+        property 'forge.enabledGameTestNamespaces', 'machinometry_mekanism'
+        mods { machinometry_mekanism { source sourceSets.main } }
+        arg '--mixin.config=machinometry_mekanism.mixins.json'
+    }
+}
+if (providers.gradleProperty("gameTests").isPresent()) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    sourceSets.main.resources.srcDir 'src/gametest/resources'
+}

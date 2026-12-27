@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/qio_storage",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

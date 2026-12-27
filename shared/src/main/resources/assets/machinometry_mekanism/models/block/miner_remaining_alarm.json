@@ -1,0 +1,6 @@
+{
+  "parent": "machinometry_mekanism:block/miner_remaining",
+  "textures": {
+    "lamp": "minecraft:block/redstone_block"
+  }
+}

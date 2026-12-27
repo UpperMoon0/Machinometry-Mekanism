@@ -1,0 +1,31 @@
+# Target and source audit
+
+The [official version history](https://modrinth.com/mod/mekanism/versions) and [Maven catalogue](https://modmaven.dev/mekanism/Mekanism/maven-metadata.xml) establish upstream availability. This is separate from acceptance of the addon.
+
+| Minecraft | Upstream release | Addon status |
+| --- | --- | --- |
+| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | No matching Machinometry target. Legacy gas and energy grids use different APIs. |
+| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | No matching Machinometry target. Uses split chemical handlers and FloatingLong. |
+| Forge 1.20.1 | [10.4.16.80](https://github.com/mekanism/Mekanism/tree/95b03e838aa94128596db42154a1527048372999) | Candidate. Targets the split chemical API and decimal joules. |
+| NeoForge 1.21.1 | [10.7.20.86](https://github.com/mekanism/Mekanism/tree/bc6b1f0458500a696efffc1cee165329140b7038) | Candidate. Targets unified chemicals and integer joules. |
+| Fabric 1.20.1 | No official release | The [unofficial port](https://modrinth.com/mod/mekanism-for-fabric) has beta versions only. The maintainer warns about instability and duplication. The transaction-based transfer path needs a separate adapter. |
+| Fabric 1.21.1 | No official release | No compatible stable port identified. |
+| Fabric or NeoForge 26.1.2 and 26.2 | No official release | No matching Mekanism artifact. A later 26.4.1 alpha cannot establish compatibility. |
+
+Both candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.0. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
+
+```sh
+./gradlew -p platforms/neoforge-1.21.1 build
+./gradlew -p platforms/neoforge-1.21.1 -PgameTests runGameTestServer
+./gradlew -p platforms/forge-1.20.1 build
+./gradlew -p platforms/forge-1.20.1 -PgameTests runGameTestServer
+```
+
+The GameTest uses a real basic chemical tank and exercises simulated insertion, partial acceptance, the full alarm and removal. Regenerate the checked-in models and recipes with `python tools/generate.py` using Pillow and DejaVu Sans Bold. Run `python tools/check_assets.py` to validate them.
+
+## Hook boundaries
+
+- Both versions of EnergyNetwork keep the result of tickEmit in a private prevTransferAmount field. Public getFlowInfo returns localized, rounded text. A read-only accessor retains native precision. Tube networks expose getPrevTransferAmount directly.
+- SPSMultiblockData.tick may report fractional work without consuming a whole mB. Its private process method returns the actual input removed. The adapter records that return value and observes the single outputTank.insert call, preserving its original arguments, remainder and execution mode. The caller can immediately eject the output, which is why the storage reading cannot establish production.
+- A formed IMultiblock exposes matrix, boiler, evaporation, reactor, turbine and SPS data. No discovery scan or controller lookup through unloaded chunks is necessary. Optional Generators classes are isolated behind loader checks.
+- QIO and transmitter displays share snapshots by object identity for one tick. QIO aggregate getters are used only for public frequencies. Security checks precede access to machine data.
