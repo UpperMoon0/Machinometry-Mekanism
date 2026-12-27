@@ -5,7 +5,7 @@
 The full catalogue below describes Minecraft 1.20.1 and 1.21.1. Earlier versions have these differences.
 
 - **1.16.5** uses the split gas, infusion, pigment and slurry system. Its 37 instruments include factory lane and cycle counters, cable emissions, SPS input and antimatter production.
-- **1.12.2** provides the Gas Tank Gauge, Chemical Flow Meter for gas tubes, Infusion Tank Gauge for the Metallurgic Infuser, Cable Buffer, Matrix Capacity, Matrix Input and Output, Matrix Output FE, Miner Target Count, Factory Power, Machine Activity, Boiler Temperature, Boiler Rate and Evaporation Rate. The FE reading retains fractional values using the configured conversion ratio.
+- **1.12.2** provides the Gas Tank Gauge, Chemical Flow Meter for gas tubes, Infusion Tank Gauge for the Metallurgic Infuser, Cable Buffer and Flow, Matrix Capacity, Matrix Input and Output, Matrix Output FE, Miner Target Count, Factory Power, Active Factory Lanes, Factory Cycles, Machine Activity, Boiler Temperature, Boiler Rate and Evaporation Rate. With Mekanism Generators it also offers Heat Generator Output, Fusion Plasma Temperature, Fusion Injection Setting, Turbine Rotation and Estimated Turbine Production. The FE reading retains fractional values using the configured conversion ratio.
 
 Mount the Miner Target Count gauge on the **outside** of the Digital Miner’s three-by-three footprint. It reads the controller through the casing. An unloaded controller or restricted machine gives no reading.
 

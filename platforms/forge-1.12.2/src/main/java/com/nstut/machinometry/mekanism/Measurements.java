@@ -20,6 +20,8 @@ import static com.nstut.machinometry.api.Reading.*;
 final class Measurements {
     private static final NetworkSamples<GasNetwork, Reading> GAS =
             new NetworkSamples<>(1, n -> of(n.prevTransferAmount));
+    private static final NetworkSamples<EnergyNetwork, Reading> FLOW =
+            new NetworkSamples<>(1, CableTransfer::read);
     // EnergyNetwork.getPower() reports the previous buffer times 20, not committed flow.
     private static final NetworkSamples<EnergyNetwork, Reading> BUFFER =
             new NetworkSamples<>(1, n -> of(n.getBuffer().amount, n.getCapacityAsDouble()));
@@ -50,12 +52,13 @@ final class Measurements {
             return tube.getTransmitter().hasTransmitterNetwork()
                     ? GAS.read(tube.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
         }
-        if (dial == Dial.CABLE_BUFFER && tile instanceof TileEntityTransmitter<?, ?, ?>) {
+        if ((dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) && tile instanceof TileEntityTransmitter<?, ?, ?>) {
             // The concrete cable implements optional RF interfaces. Only resolve its network.
             TileEntityTransmitter<?, ?, ?> cable = (TileEntityTransmitter<?, ?, ?>) tile;
             if (!cable.getTransmitter().hasTransmitterNetwork()) return unavailable();
             Object network = cable.getTransmitter().getTransmitterNetwork();
-            return network instanceof EnergyNetwork ? BUFFER.read((EnergyNetwork) network, tick) : unavailable();
+            if (!(network instanceof EnergyNetwork)) return unavailable();
+            return (dial == Dial.CABLE_FLOW ? FLOW : BUFFER).read((EnergyNetwork) network, tick);
         }
         if (dial == Dial.GAS_TANK && tile instanceof TileEntityGasTank) {
             TileEntityGasTank gas = (TileEntityGasTank) tile;
@@ -65,6 +68,12 @@ final class Measurements {
         if (dial == Dial.INFUSION_TANK && tile instanceof TileEntityMetallurgicInfuser) {
             TileEntityMetallurgicInfuser infuser = (TileEntityMetallurgicInfuser) tile;
             return of(infuser.infuseStored.getAmount(), infuser.MAX_INFUSE);
+        }
+        if (dial == Dial.FACTORY_LANES || dial == Dial.FACTORY_CYCLES) {
+            if (!(tile instanceof TileEntityFactory) || !(tile instanceof FactoryCounts)) return unavailable();
+            FactoryCounts counts = (FactoryCounts) tile;
+            int value = dial == Dial.FACTORY_LANES ? counts.machinometry$lanes() : counts.machinometry$cycles();
+            return of(value, ((TileEntityFactory) tile).progress.length);
         }
         if (dial == Dial.FACTORY_POWER && tile instanceof TileEntityFactory)
             return of(((TileEntityFactory) tile).lastUsage);
@@ -93,6 +102,12 @@ final class Measurements {
             TileEntityThermalEvaporationController tower = (TileEntityThermalEvaporationController) tile;
             return tower.structured ? of(tower.lastGain) : unavailable();
         }
-        return unavailable();
+        switch (dial) {
+            case GENERATOR_OUTPUT: case FUSION_PLASMA: case FUSION_INJECTION:
+            case TURBINE_ROTATION: case TURBINE_PRODUCTION:
+                if (net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators"))
+                    return Generators.read(dial, tile);
+            default: return unavailable();
+        }
     }
 }

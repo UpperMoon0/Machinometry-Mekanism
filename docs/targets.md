@@ -4,7 +4,7 @@ The [official version history](https://modrinth.com/mod/mekanism/versions) and [
 
 | Minecraft | Upstream release | Addon status |
 | --- | --- | --- |
-| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | Legacy candidate with 14 instruments. Uses gas network emissions, infuser storage and native joules. |
+| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | Legacy candidate with 22 instruments. Uses gas network emissions, infuser storage and native joules. |
 | Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | Legacy candidate with 37 instruments. Uses split chemical handlers and FloatingLong. |
 | Forge 1.20.1 | [10.4.16.80](https://github.com/mekanism/Mekanism/tree/95b03e838aa94128596db42154a1527048372999) | Candidate. Targets the split chemical API and decimal joules. |
 | NeoForge 1.21.1 | [10.7.20.86](https://github.com/mekanism/Mekanism/tree/bc6b1f0458500a696efffc1cee165329140b7038) | Candidate. Targets unified chemicals and integer joules. |

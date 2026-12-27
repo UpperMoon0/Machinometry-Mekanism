@@ -1,0 +1,41 @@
+package com.nstut.machinometry.mekanism;
+
+import com.nstut.machinometry.api.Reading;
+import mekanism.common.config.MekanismConfig;
+import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
+import mekanism.generators.common.FusionReactor;
+import mekanism.generators.common.content.turbine.SynchronizedTurbineData;
+import mekanism.generators.common.content.turbine.TurbineUpdateProtocol;
+import mekanism.generators.common.tile.TileEntityHeatGenerator;
+import mekanism.generators.common.tile.reactor.TileEntityReactorBlock;
+import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
+import net.minecraft.tileentity.TileEntity;
+import static com.nstut.machinometry.api.Reading.*;
+
+/** Loaded only with the optional Mekanism Generators module. */
+final class Generators {
+    static Reading read(Dial dial, TileEntity tile) {
+        if (dial == Dial.GENERATOR_OUTPUT && tile instanceof TileEntityHeatGenerator)
+            return of(((TileEntityHeatGenerator) tile).producingEnergy);
+        if (tile instanceof TileEntityReactorBlock) {
+            FusionReactor fusion = ((TileEntityReactorBlock) tile).fusionReactor;
+            if (fusion == null || !fusion.isFormed()) return unavailable();
+            if (dial == Dial.FUSION_PLASMA)
+                return of(TemperatureUnit.AMBIENT.convertToK(fusion.getPlasmaTemp(), true));
+            if (dial == Dial.FUSION_INJECTION) return of(fusion.getInjectionRate(), FusionReactor.MAX_INJECTION);
+        }
+        if (tile instanceof TileEntityTurbineCasing) {
+            SynchronizedTurbineData turbine = ((TileEntityTurbineCasing) tile).structure;
+            if (turbine == null) return unavailable();
+            if (dial == Dial.TURBINE_ROTATION) return of(100D * turbine.clientRotation, 100);
+            if (dial == Dial.TURBINE_PRODUCTION) {
+                // Reproduce the server's integer steam rate and effective blade limit.
+                double perBlade = MekanismConfig.current().general.maxEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES;
+                int blades = Math.min(turbine.blades,
+                        turbine.coils * MekanismConfig.current().generators.turbineBladesPerCoil.val());
+                return of(turbine.clientFlow * (perBlade * blades));
+            }
+        }
+        return unavailable();
+    }
+}

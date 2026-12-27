@@ -5,6 +5,12 @@ import mekanism.api.gas.GasStack;
 import mekanism.common.MekanismBlocks;
 import mekanism.common.MekanismFluids;
 import mekanism.common.tile.TileEntityGasTank;
+import mekanism.common.tile.TileEntityFactory;
+import mekanism.common.tile.transmitter.TileEntityTransmitter;
+import mekanism.common.transmitters.grid.EnergyNetwork;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
@@ -19,6 +25,83 @@ public final class MeterSmoke {
     static volatile boolean passed;
     private static int age;
     private static BlockPos tank;
+    private static int completed, transferred;
+
+    private static void machineCases(WorldServer level) {
+        BlockPos machine = tank.west(3);
+        BlockPos cable = tank.south(4);
+        BlockPos receiver = cable.east();
+        BlockPos generator = tank.north(5);
+        boolean generators = net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators");
+        if (age == 1) {
+            if (generators) {
+                level.setBlockState(generator, ForgeRegistries.BLOCKS.getValue(
+                        new ResourceLocation("mekanismgenerators", "generator")).getStateFromMeta(0));
+                for (net.minecraft.util.EnumFacing side : net.minecraft.util.EnumFacing.values())
+                    if (side != net.minecraft.util.EnumFacing.UP)
+                        level.setBlockState(generator.down().offset(side), Blocks.STONE.getDefaultState());
+                level.setBlockState(generator.down(), Blocks.LAVA.getDefaultState());
+            }
+            level.setBlockState(machine, MekanismBlocks.MachineBlock.getStateFromMeta(5));
+            level.setBlockState(machine.north(), ForgeRegistries.BLOCKS.getValue(
+                    new ResourceLocation(MekanismMeters.ID, "factory_cycles")).getDefaultState());
+            level.setBlockState(receiver, MekanismBlocks.MachineBlock.getStateFromMeta(5));
+            level.setBlockState(cable, MekanismBlocks.Transmitter.getStateFromMeta(0));
+            return;
+        }
+        TileEntityFactory factory = (TileEntityFactory) level.getTileEntity(machine);
+        // TileEntityFactory reserves five slots before its parallel input and output lanes.
+        mekanism.common.tile.prefab.TileEntityContainerBlock slots =
+                (mekanism.common.tile.prefab.TileEntityContainerBlock) level.getTileEntity(machine);
+        TileEntityFactory sink = (TileEntityFactory) level.getTileEntity(receiver);
+        if (age == 5) {
+            for (int lane = 0; lane < 2; lane++)
+                slots.inventory.set(5 + lane, new ItemStack(Blocks.COBBLESTONE));
+        }
+        if (age >= 5) factory.electricityStored = factory.maxEnergy;
+        if (age >= 10) {
+            ProbeBlockEntity meter = (ProbeBlockEntity) level.getTileEntity(machine.north());
+            if (!meter.reading().available()) throw new AssertionError("Factory observer unavailable");
+            completed += meter.reading().value().intValueExact();
+        }
+        if (age == 20 && Measurements.read(Dial.FACTORY_LANES, factory).value().intValueExact() != 2)
+            throw new AssertionError("Expected two working lanes");
+        if (age >= 20 && age < 55) {
+            TileEntityTransmitter<?, ?, ?> tile = (TileEntityTransmitter<?, ?, ?>) level.getTileEntity(cable);
+            EnergyNetwork network = (EnergyNetwork) tile.getTransmitter().getTransmitterNetwork();
+            if (age == 20) network.emit(64, false);
+            if (age == 25) {
+                if (sink.electricityStored != 0 || transferred != 0) throw new AssertionError("Simulation transferred energy");
+                if (network.emit(64, true) != 0) throw new AssertionError("Cable did not accept energy");
+            }
+            com.nstut.machinometry.api.Reading flow = Measurements.read(Dial.CABLE_FLOW, tile);
+            if (!flow.available()) throw new AssertionError("Cable transfer unavailable");
+            transferred += flow.value().intValueExact();
+        }
+        if (age == 55) {
+            if (generators) {
+                com.nstut.machinometry.api.Reading output = Measurements.read(Dial.GENERATOR_OUTPUT, level.getTileEntity(generator));
+                if (!output.available() || output.value().signum() <= 0)
+                    throw new AssertionError("Lava-heated generator did not produce");
+                System.out.println("MACHINOMETRY_MEKANISM_1122_GENERATOR_PASS");
+            } else if (Measurements.read(Dial.GENERATOR_OUTPUT, factory).available()) {
+                throw new AssertionError("Unexpected generator reading");
+            }
+            if (transferred != 64 || sink.electricityStored != transferred)
+                throw new AssertionError("Expected 64 J, received " + sink.electricityStored + ", measured " + transferred);
+            level.setBlockToAir(cable);
+        }
+        if (age == 240) {
+            int produced = 0;
+            for (int lane = 0; lane < 2; lane++) {
+                ItemStack result = slots.inventory.get(5 + factory.tier.processes + lane);
+                if (result.getItem() == Item.getItemFromBlock(Blocks.STONE)) produced += result.getCount();
+            }
+            if (produced != 2 || completed != produced || Measurements.read(Dial.FACTORY_LANES, factory).value().signum() != 0)
+                throw new AssertionError("Wrong smelting totals, produced " + produced + ", measured " + completed);
+            System.out.println("MACHINOMETRY_MEKANISM_1122_FACTORY_CABLE_PASS");
+        }
+    }
 
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !Boolean.getBoolean("machinometry_mekanism.smoke") || passed) return;
@@ -26,7 +109,9 @@ public final class MeterSmoke {
         if (level == null || level.playerEntities.isEmpty()) return;
         if (tank == null) tank = level.getSpawnPoint().add(3, 4, 0);
         BlockPos miner = tank.east(4);
-        if (++age == 1) {
+        ++age;
+        machineCases(level);
+        if (age == 1) {
             // BlockStateMachine.MachineType.DIGITAL_MINER is machine block 1, metadata 4.
             level.setBlockState(miner, MekanismBlocks.MachineBlock.getStateFromMeta(4));
             ((mekanism.common.base.IBoundingBlock) level.getTileEntity(miner)).onPlace();
@@ -58,6 +143,7 @@ public final class MeterSmoke {
                 throw new AssertionError("Stale gas amount");
             if (((ProbeBlockEntity) level.getTileEntity(miner.north(2))).reading().available())
                 throw new AssertionError("Stale miner target count");
+        } else if (age == 240) {
             System.out.println("MACHINOMETRY_MEKANISM_1122_TANK_PASS");
             passed = true;
         }

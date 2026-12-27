@@ -12,7 +12,7 @@ def require(condition, message):
 
 def check(path, version):
     old = version == '1.12.2'
-    expected = 14 if old else 37
+    expected = 22 if old else 37
     assets = 'assets/machinometry_mekanism/'
     recipes = assets + 'recipes/' if old else 'data/machinometry_mekanism/recipes/'
     with ZipFile(path) as jar:
@@ -30,6 +30,10 @@ def check(path, version):
         meters = keys(recipes)
         require(len(meters) == expected, f'Found {len(meters)} recipes instead of {expected}')
         require(meters == keys(assets + 'blockstates/'), 'Blockstates and recipes differ')
+        if old:
+            manifest = jar.read('META-INF/MANIFEST.MF').replace(b'\r\n ', b'')
+            require(b'FMLCorePlugin: com.nstut.machinometry.mekanism.core.LoadingPlugin' in manifest, 'Missing factory observer manifest')
+            require('com/nstut/machinometry/mekanism/core/FactoryTransformer.class' in entries, 'Missing factory observer')
         if not old:
             config = 'machinometry_mekanism.mixins.json'
             require('MixinConfigs: ' + config in jar.read('META-INF/MANIFEST.MF').decode(), 'Missing SPS hook manifest')
@@ -63,5 +67,7 @@ if __name__ == '__main__':
         marker = '1122_TANK' if args.version == '1.12.2' else '1165_TANK_FACTORY'
         text = args.world_log.read_text(errors='replace')
         require('MACHINOMETRY_MEKANISM_' + marker + '_PASS' in text, 'No successful world test')
+        if args.version == '1.12.2':
+            require('MACHINOMETRY_MEKANISM_1122_FACTORY_CABLE_PASS' in text, 'Missing factory and cable evidence')
         require('BUILD SUCCESSFUL' in text and 'BUILD FAILED' not in text, 'Launch did not complete cleanly')
         print('Integrated-world test passed')

@@ -11,6 +11,14 @@ enum Dial {
     MATRIX_OUTPUT_FE("FE/t", 40000),
     GAS_TANK("mB", 64000),
     INFUSION_TANK("mB", 64000),
+    CABLE_FLOW("J/t", 100000),
+    GENERATOR_OUTPUT("J/t", 1000),
+    FUSION_PLASMA("K", 1000000000),
+    FUSION_INJECTION("set mB/t", 98),
+    TURBINE_ROTATION("%", 100),
+    TURBINE_PRODUCTION("~J/t", 1000000),
+    FACTORY_LANES("lanes", 9),
+    FACTORY_CYCLES("cycles/t", 9),
     CABLE_BUFFER("J", 100000),
     MATRIX_CAPACITY("J", 1000000000),
     MATRIX_INPUT("J/t", 100000),
@@ -33,6 +41,6 @@ enum Dial {
     ProbeBlock create() {
         Instrument instrument = new Instrument(MekanismMeters.ID + ":" + path, unit, BigDecimal.valueOf(scale));
         return new ProbeBlock(instrument, (level, pos, side) ->
-                Measurements.read(this, level.getTileEntity(pos)), unit.endsWith("/t") ? 1 : 10);
+                Measurements.read(this, level.getTileEntity(pos)), unit.endsWith("/t") || this == FACTORY_LANES ? 1 : 10);
     }
 }

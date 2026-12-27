@@ -14,6 +14,7 @@ repositories { mavenCentral() }
 minecraft {
     mappings channel: 'stable', version: '39-1.12'
     runs {
+        all { property 'fml.coreMods.load', 'com.nstut.machinometry.mekanism.core.LoadingPlugin' }
         client { forceExit false; workingDirectory project.file('run') }
         server { forceExit false; workingDirectory project.file('run'); args 'nogui' }
     }
@@ -32,8 +33,13 @@ repositories {
 dependencies {
     implementation fg.deobf("com.nstut:machinometry-forge-1.12.2:${findProperty('machinometryVersion') ?: '0.1.0'}")
     implementation fg.deobf('maven.modrinth:mekanism:KIzASRO5')
+    compileOnly fg.deobf('maven.modrinth:mekanism-generators:b84Y8s7p')
+    if (project.hasProperty('generators')) runtimeOnly fg.deobf('maven.modrinth:mekanism-generators:b84Y8s7p')
 }
-jar { from '../../LICENSE' }
+jar {
+    from '../../LICENSE'
+    manifest { attributes 'FMLCorePlugin': 'com.nstut.machinometry.mekanism.core.LoadingPlugin', 'FMLCorePluginContainsFMLMod': 'true' }
+}
 def dials = fileTree('src/main/resources/assets/machinometry_mekanism/recipes').files.collect { it.name - '.json' }
 def workshop = ['assets/machinometry_mekanism/textures/**']
 dials.each { meter ->
