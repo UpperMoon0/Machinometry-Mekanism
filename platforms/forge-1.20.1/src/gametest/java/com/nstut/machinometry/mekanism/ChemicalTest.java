@@ -29,11 +29,11 @@ public final class ChemicalTest {
         var probe = (ProbeBlockEntity) helper.getBlockEntity(gauge);
         long capacity = tank.getCapacity();
         var offer = MekanismGases.HYDROGEN.getStack(capacity + 5);
-        tank.insert(offer, Action.SIMULATE, AutomationType.INTERNAL);
+        tank.insert(offer, Action.SIMULATE, AutomationType.EXTERNAL);
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(probe.reading().available() && probe.reading().value().signum() == 0,
                     "A simulated insert must leave an available, empty tank");
-            var remainder = tank.insert(offer, Action.EXECUTE, AutomationType.INTERNAL);
+            var remainder = tank.insert(offer, Action.EXECUTE, AutomationType.EXTERNAL);
             helper.assertTrue(remainder.getAmount() == 5, "Expected a partial insert");
         });
         helper.runAfterDelay(25, () -> {
@@ -59,7 +59,7 @@ public final class ChemicalTest {
         helper.setBlock(gauge, BuiltInRegistries.BLOCK.get(new ResourceLocation("machinometry_mekanism:chemical_flow")));
         var tank = ((TileEntityChemicalTank) helper.getBlockEntity(sink)).getGasTank();
         var probe = (ProbeBlockEntity) helper.getBlockEntity(gauge);
-        tank.insert(MekanismGases.HYDROGEN.getStack(tank.getCapacity() - 3), Action.EXECUTE, AutomationType.INTERNAL);
+        tank.insert(MekanismGases.HYDROGEN.getStack(tank.getCapacity() - 3), Action.EXECUTE, AutomationType.EXTERNAL);
         helper.runAfterDelay(15, () -> {
             var pipe = ((TileEntityPressurizedTube) helper.getBlockEntity(tube)).getTransmitter();
             helper.assertTrue(pipe.hasTransmitterNetwork(), "Missing chemical network");
