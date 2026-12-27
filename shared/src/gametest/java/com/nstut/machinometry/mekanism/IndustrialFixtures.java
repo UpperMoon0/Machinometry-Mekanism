@@ -213,6 +213,7 @@ final class IndustrialFixtures {
             helper.succeed();
         });
     }
+
     static void miner(GameTestHelper helper) {
         BlockPos center = new BlockPos(3, 2, 3);
         helper.setBlock(center, block("mekanism:digital_miner"));
@@ -244,6 +245,8 @@ final class IndustrialFixtures {
         helper.setBlock(portPos.north(), block("mekanism:supercharged_coil"));
         var port = (TileEntitySPSPort) helper.getBlockEntity(portPos);
         BlockPos face = new BlockPos(4, 4, 1);
+        // The builder uses structural glass on flat walls. Probes require actual SPS casings.
+        for (int y = -1; y <= 1; y++) helper.setBlock(face.offset(0, y, 0), block("mekanism:sps_casing"));
         var casing = (TileEntitySPSCasing) helper.getBlockEntity(face);
         var consumed = mount(helper, face, Direction.NORTH, Dial.SPS_PROCESSING);
         var made = mount(helper, face.above(), Direction.NORTH, Dial.ANTIMATTER_RATE);
