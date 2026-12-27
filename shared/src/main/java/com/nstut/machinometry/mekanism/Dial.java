@@ -4,6 +4,9 @@ import com.nstut.machinometry.api.Instrument;
 import com.nstut.machinometry.api.ProbeBlock;
 import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 
 enum Dial {
     CHEMICAL_FLOW("mB/t", 1000),
@@ -55,6 +58,36 @@ enum Dial {
 
     boolean splitChemical() {
         return this == GAS_TANK || this == INFUSION_TANK || this == PIGMENT_TANK || this == SLURRY_TANK;
+    }
+
+    void describe(List<Component> lines) {
+        String target = switch (this) {
+            case CHEMICAL_FLOW -> "tube";
+            case CHEMICAL_TANK, GAS_TANK, INFUSION_TANK, PIGMENT_TANK, SLURRY_TANK, RADIOACTIVE_CONTENT -> "chemical";
+            case CABLE_FLOW, CABLE_BUFFER -> "cable";
+            case MATRIX_CAPACITY, MATRIX_INPUT, MATRIX_OUTPUT, MATRIX_OUTPUT_FE -> "matrix";
+            case GENERATOR_OUTPUT -> "generator";
+            case FISSION_TEMPERATURE, FISSION_BURN, FISSION_DAMAGE, COOLANT_LEVEL, COOLANT_HEATING,
+                    NUCLEAR_WASTE -> "fission";
+            case FUSION_PLASMA, FUSION_INJECTION -> "fusion";
+            case TURBINE_ROTATION, TURBINE_PRODUCTION -> "turbine";
+            case BOILER_TEMPERATURE, BOILER_RATE -> "boiler";
+            case EVAPORATION_RATE -> "tower";
+            case SPS_PROCESSING, ANTIMATTER_RATE, ANTIMATTER_STOCK -> "sps";
+            case FACTORY_POWER, FACTORY_LANES, FACTORY_CYCLES -> "factory";
+            case MACHINE_ACTIVITY -> "machine";
+            case MINER_REMAINING -> "miner";
+            case QIO_STORAGE, QIO_TYPES -> "qio";
+        };
+        var mount = Component.translatable("tooltip.machinometry_mekanism." + target);
+        lines.add(Component.translatable("tooltip.machinometry_mekanism.mount", mount, unit)
+                .withStyle(ChatFormatting.AQUA));
+        if (!MekanismMeters.generators && switch (target) {
+            case "generator", "fission", "fusion", "turbine" -> true;
+            default -> false;
+        }) {
+            lines.add(Component.translatable("tooltip.machinometry_mekanism.missing").withStyle(ChatFormatting.GOLD));
+        }
     }
 
     ProbeBlock create() {

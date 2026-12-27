@@ -6,6 +6,7 @@ import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.tile.TileEntityChemicalTank;
+import mekanism.common.tile.transmitter.TileEntityPressurizedTube;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -44,6 +45,36 @@ public final class ChemicalTest {
         helper.runAfterDelay(38, () -> {
             helper.assertTrue(!probe.reading().available(), "Removal retained a stale reading");
             helper.assertTrue(!helper.getBlockState(gauge).getValue(ProbeBlock.POWERED), "Stale alarm");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 100)
+    public static void tubeAcceptsOnlyFreeSpace(GameTestHelper helper) {
+        BlockPos gauge = new BlockPos(1, 1, 1);
+        BlockPos tube = gauge.south();
+        BlockPos sink = tube.east();
+        helper.setBlock(sink, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_chemical_tank")));
+        helper.setBlock(tube, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_pressurized_tube")));
+        helper.setBlock(gauge, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("machinometry_mekanism:chemical_flow")));
+        var tank = ((TileEntityChemicalTank) helper.getBlockEntity(sink)).getChemicalTank();
+        var probe = (ProbeBlockEntity) helper.getBlockEntity(gauge);
+        tank.insert(MekanismChemicals.HYDROGEN.asStack(tank.getCapacity() - 3), Action.EXECUTE, AutomationType.INTERNAL);
+        helper.runAfterDelay(15, () -> {
+            var pipe = ((TileEntityPressurizedTube) helper.getBlockEntity(tube)).getTransmitter();
+            helper.assertTrue(pipe.hasTransmitterNetwork(), "Missing chemical network");
+            pipe.getTransmitterNetwork().getChemicalTank().insert(MekanismChemicals.HYDROGEN.asStack(20), Action.EXECUTE, AutomationType.INTERNAL);
+        });
+        long[] emitted = {0};
+        for (int tick = 16; tick <= 30; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                helper.assertTrue(probe.reading().available(), "Disconnected flow probe");
+                emitted[0] += probe.reading().value().longValueExact();
+            });
+        }
+        helper.runAfterDelay(31, () -> {
+            helper.assertTrue(tank.getStored() == tank.getCapacity(), "Target did not receive hydrogen");
+            helper.assertTrue(emitted[0] == 3, "Retries or partial transfers counted incorrectly");
             helper.succeed();
         });
     }

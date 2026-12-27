@@ -1,7 +1,6 @@
 package com.nstut.machinometry.mekanism;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -23,7 +22,7 @@ public final class MekanismMeters {
         generators = ModList.get().isLoaded("mekanismgenerators");
         for (Dial dial : Dial.values()) {
             var block = BLOCKS.register(dial.path, dial::create);
-            ITEMS.register(dial.path, () -> new BlockItem(block.get(), new Item.Properties()));
+            ITEMS.register(dial.path, () -> new MeterItem(block.get(), dial));
         }
         BLOCKS.register(bus);
         ITEMS.register(bus);

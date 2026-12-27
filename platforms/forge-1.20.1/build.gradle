@@ -34,7 +34,7 @@ repositories {
     }
 }
 dependencies {
-    implementation fg.deobf("com.nstut:machinometry-forge-1.20.1:${machinometryVersion}")
+    implementation fg.deobf("com.nstut:machinometry-forge-1.20.1:${machinometryVersion}@jar")
     implementation fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80')
     implementation fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80:generators')
 
@@ -49,12 +49,15 @@ jar { manifest { attributes 'Implementation-Version': project.version } }
 publishing {
     publications {
         mavenJava(MavenPublication) {
-            from components.java
+            artifact(tasks.jar)
+            artifact(tasks.sourcesJar)
             artifactId = base.archivesName.get()
         }
     }
 }
 jar.finalizedBy('reobfJar')
+tasks.withType(PublishToMavenLocal).configureEach { dependsOn 'reobfJar' }
+tasks.withType(PublishToMavenRepository).configureEach { dependsOn 'reobfJar' }
 jar { manifest { attributes 'MixinConfigs': 'machinometry_mekanism.mixins.json' } }
 minecraft.runs.configureEach { arg '--mixin.config=machinometry_mekanism.mixins.json' }
 minecraft.runs {

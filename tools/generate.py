@@ -107,7 +107,16 @@ def recipe(dial, circuit, alloy, index, neo):
 
 
 def main():
-    lang = {}
+    targets = {
+        "mount": "Mount on %s (%s)", "missing": "Requires Mekanism Generators",
+        "tube": "a pressurized tube", "chemical": "a chemical tank", "cable": "a universal cable",
+        "matrix": "an induction matrix", "generator": "a heat or solar generator",
+        "fission": "a fission reactor", "fusion": "a fusion reactor", "turbine": "an industrial turbine",
+        "boiler": "a thermoelectric boiler", "tower": "a thermal evaporation plant",
+        "sps": "a supercritical phase shifter", "factory": "a factory", "machine": "an activatable machine",
+        "miner": "a digital miner", "qio": "a public QIO component",
+    }
+    lang = {"tooltip."+NAMESPACE+"."+key: value for key, value in targets.items()}
     texture = ASSETS / "textures/block"
     texture.mkdir(parents=True, exist_ok=True)
     for family, color, _, _ in FAMILIES:
