@@ -75,3 +75,12 @@ if (providers.gradleProperty("factoryBenchmark").isPresent()) {
     sourceSets.main.java.srcDir 'src/benchmark/java'
     sourceSets.main.resources.srcDir 'src/benchmark/resources'
 }
+
+// Forge's structure fallback resolves relative to the server working directory.
+tasks.register('stageGameTestTemplates', Copy) {
+    from 'src/gametest/templates'
+    into 'run/gameteststructures'
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    dependsOn 'stageGameTestTemplates'
+}
