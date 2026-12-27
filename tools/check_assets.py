@@ -17,12 +17,15 @@ def model_family(ref):
 
 
 lang = load(assets / "lang/en_us.json")
-for platform, count in (("forge-1.20.1", 36), ("neoforge-1.21.1", 32)):
+for platform, count in (("forge-1.20.1", 37), ("neoforge-1.21.1", 33)):
     data = root / "platforms" / platform / "src/main/resources/data/machinometry_mekanism"
     neo = platform.startswith("neo")
     recipes = data / ("recipe" if neo else "recipes")
     drops = data / ("loot_table" if neo else "loot_tables") / "blocks"
     assert len(list(recipes.glob("*.json"))) == count
+    unlocks = data / ("advancement" if neo else "advancements") / "recipes"
+    rewards = {recipe for unlock in unlocks.glob("*.json") for recipe in load(unlock)["rewards"]["recipes"]}
+    assert rewards == {"machinometry_mekanism:" + recipe.stem for recipe in recipes.glob("*.json")}
     distinct = set()
     for recipe in recipes.glob("*.json"):
         name = recipe.stem

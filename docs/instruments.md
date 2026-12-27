@@ -51,7 +51,8 @@ The reactor, turbine and generator meters require Mekanism Generators.
 | Antimatter Rate | Antimatter accepted into the output tank in the last SPS tick, before automatic ejection. |
 | Antimatter Stock | Amount remaining in the SPS output tank and its capacity. |
 | Factory Power | Energy used by factory processing in J/t. |
-| Factory Lanes With Progress | Lanes with nonzero progress divided by installed lanes. Paused lanes can retain progress and a completed lane resets. |
+| Active Factory Lanes | Lanes actively processing divided by installed lanes. Paused lanes are excluded. |
+| Factory Cycles | Number of lanes that completed a cycle in the last tick. A cycle can process multiple recipe operations. |
 | Machine Activity | Mekanism's active flag on machines that support it. |
 | Miner Target Count | Targets found so far during a search, then the remaining block count. |
 | QIO Storage, QIO Types | Item count and distinct type count against drive limits for a valid public frequency. |

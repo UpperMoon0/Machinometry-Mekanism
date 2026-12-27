@@ -38,6 +38,7 @@ enum Dial {
     ANTIMATTER_STOCK("mB", 1000),
     FACTORY_POWER("J/t", 10000),
     FACTORY_LANES("lanes", 9),
+    FACTORY_CYCLES("cycles/t", 9),
     MACHINE_ACTIVITY("on", 1),
     MINER_REMAINING("blocks", 10000),
     QIO_STORAGE("items", 1000000),

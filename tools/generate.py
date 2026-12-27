@@ -114,17 +114,18 @@ def main():
         Image.new("RGB", (16, 16), color).save(texture / (family+"_band.png"))
         write(ASSETS / "models/block" / (family+"_case.json"), chassis(family))
     dials = re.findall(r'^    ([A-Z_]+)\("([^"]+)", (\d+)\)', next(SHARED.rglob("Dial.java")).read_text(), re.M)
-    assert len(dials) == 36
+    assert len(dials) == 37
     labels = ("FLOW TANK GAS INFUSE DYE SLURRY RAD SEND BUFFER STORE IN OUT FE GEN TEMP BURN DAMAGE "
               "LEVEL HEAT WASTE PLASMA INJECT ROTOR POWER TEMP BOIL EVAP INPUT RATE STOCK "
-              "DRAW LANES RUN LEFT ITEMS TYPES").split()
+              "DRAW LANES CYCLE RUN LEFT ITEMS TYPES").split()
+    unlocks = {}
     for i, (name, unit, scale) in enumerate(dials):
         dial = name.lower()
-        group = max(k for k, first in enumerate((0, 7, 14, 22, 27, 30, 34)) if i >= first)
+        group = max(k for k, first in enumerate((0, 7, 14, 22, 27, 30, 35)) if i >= first)
         family, color, circuit, alloy = FAMILIES[group]
-        index = i - (0, 7, 14, 22, 27, 30, 34)[group]
+        index = i - (0, 7, 14, 22, 27, 30, 35)[group]
         label = name.replace("_", " ").title().replace("Qio", "QIO").replace("Sps", "SPS").replace(" Fe", " FE")
-        label = {"evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Factory Lanes With Progress", "miner_remaining": "Miner Target Count"}.get(dial, label)
+        label = {"evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
         lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if "/t" in unit else " Gauge")
         face(texture / (dial+".png"), labels[i], unit, color)
         write(ASSETS / "models/block" / (dial+".json"),
@@ -142,6 +143,7 @@ def main():
             neo = platform.startswith("neo")
             if neo and dial in SPLIT:
                 continue
+            unlocks.setdefault((platform, circuit), []).append(NAMESPACE+":"+dial)
             root = ROOT / "platforms" / platform / "src/main/resources/data" / NAMESPACE
             write(root / ("recipe" if neo else "recipes") / (dial+".json"),
                   recipe(dial, circuit, alloy, index, neo))
@@ -149,6 +151,14 @@ def main():
                   {"type": "minecraft:block", "pools": [{"rolls": 1, "conditions": [
                       {"condition": "minecraft:survives_explosion"}],
                       "entries": [{"type": "minecraft:item", "name": NAMESPACE+":"+dial}]}]})
+    for (platform, circuit), recipes in unlocks.items():
+        neo = platform.startswith("neo")
+        root = ROOT / "platforms" / platform / "src/main/resources/data" / NAMESPACE
+        item = "mekanism:"+circuit+"_control_circuit"
+        write(root / ("advancement" if neo else "advancements") / "recipes" / (circuit+".json"),
+              {"criteria": {"circuit": {"trigger": "minecraft:inventory_changed", "conditions": {
+                  "items": [{"items": item if neo else [item]}]}}},
+               "rewards": {"recipes": recipes}})
     write(ASSETS / "lang/en_us.json", lang)
 
 

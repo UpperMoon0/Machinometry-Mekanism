@@ -22,11 +22,15 @@ class CounterTest {
         assertEquals(max.add(BigInteger.valueOf(43)), tanks.reading().capacity().toBigIntegerExact());
     }
 
-    @Test void progressMeasuresOccupancyOnly() {
-        var result = Counters.lanes(new int[]{20, 0, 0, 80});
-        assertEquals(2, result.value().intValueExact());
-        assertEquals(4, result.capacity().intValueExact());
-        assertFalse(Counters.lanes(new int[0]).available());
+    @Test void pausedAndResetLanesNeverCountAsCompletions() {
+        boolean[] active = {true, false, false, true};
+        int[] progress = {20, 0, 80, 0};
+        var utilization = Counters.lanes(active, progress, 100, false);
+        assertEquals(2, utilization.value().intValueExact());
+        assertEquals(4, utilization.capacity().intValueExact());
+        assertEquals(1, Counters.lanes(active, progress, 100, true).value().intValueExact());
+        assertEquals(2, Counters.lanes(active, progress, 1, true).value().intValueExact());
+        assertFalse(Counters.lanes(active, new int[0], 1, true).available());
     }
 
     @Test void spsUsesActualRemovalAndInsertion() {

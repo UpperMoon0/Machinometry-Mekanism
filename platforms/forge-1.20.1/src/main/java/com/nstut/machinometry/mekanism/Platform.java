@@ -7,7 +7,7 @@ import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.chemical.gas.attribute.GasAttributes.Radiation;
 import mekanism.api.security.ISecurityUtils;
 import mekanism.api.security.SecurityMode;
-import mekanism.common.capabilities.merged.MergedChemicalTank.Current;
+import mekanism.api.chemical.merged.MergedChemicalTank.Current;
 import mekanism.common.tier.ChemicalTankTier;
 import mekanism.common.tile.TileEntityChemicalTank;
 import mekanism.common.tile.base.TileEntityMekanism;

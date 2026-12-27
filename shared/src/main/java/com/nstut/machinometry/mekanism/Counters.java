@@ -6,11 +6,16 @@ import java.math.BigInteger;
 final class Counters {
     private Counters() {}
 
-    // An occupied lane can be paused. Never infer completions from progress resets.
-    static Reading lanes(int[] progress) {
-        int occupied = 0;
-        for (int ticks : progress) if (ticks > 0) occupied++;
-        return progress.length == 0 ? Reading.unavailable() : Reading.of(occupied, progress.length);
+    // CachedRecipe.process clears the active flag on pauses and resets.
+    // Only a successful cycle ends with active=true and operatingTicks=0.
+    // Single-tick recipes skip the progress callback and always finish if active.
+    static Reading lanes(boolean[] active, int[] progress, int required, boolean completions) {
+        if (active.length == 0 || active.length != progress.length || required <= 0) return Reading.unavailable();
+        int count = 0;
+        for (int i = 0; i < active.length; i++) {
+            if (active[i] && (!completions || required == 1 || progress[i] == 0)) count++;
+        }
+        return Reading.of(count, active.length);
     }
 
     static final class Tanks {

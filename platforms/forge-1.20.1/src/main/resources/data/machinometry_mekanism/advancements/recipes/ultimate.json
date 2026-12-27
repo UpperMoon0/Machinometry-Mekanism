@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "circuit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:ultimate_control_circuit"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "machinometry_mekanism:sps_processing",
+      "machinometry_mekanism:antimatter_rate",
+      "machinometry_mekanism:antimatter_stock",
+      "machinometry_mekanism:qio_storage",
+      "machinometry_mekanism:qio_types"
+    ]
+  }
+}

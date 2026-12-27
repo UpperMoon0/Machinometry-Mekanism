@@ -22,6 +22,10 @@ repositories {
         }
     } else {
         mavenLocal()
+        maven {
+            url = 'https://nstut.cloud/maven'
+            content { includeGroup 'com.nstut' }
+        }
     }
     mavenCentral()
     maven {
@@ -58,7 +62,6 @@ minecraft.runs {
         workingDirectory project.file('run')
         property 'forge.enabledGameTestNamespaces', 'machinometry_mekanism'
         mods { machinometry_mekanism { source sourceSets.main } }
-        arg '--mixin.config=machinometry_mekanism.mixins.json'
     }
 }
 if (providers.gradleProperty("gameTests").isPresent()) {

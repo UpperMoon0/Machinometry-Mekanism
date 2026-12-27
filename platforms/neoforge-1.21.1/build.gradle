@@ -22,6 +22,10 @@ repositories {
         }
     } else {
         mavenLocal()
+        maven {
+            url = 'https://nstut.cloud/maven'
+            content { includeGroup 'com.nstut' }
+        }
     }
     mavenCentral()
     maven {

@@ -5,6 +5,7 @@ import com.nstut.machinometry.api.NetworkSamples;
 import mekanism.common.content.network.EnergyNetwork;
 import mekanism.common.content.qio.QIOFrequency;
 import com.nstut.machinometry.mekanism.mixin.CableTransfer;
+import com.nstut.machinometry.mekanism.mixin.FactoryActivity;
 import mekanism.api.security.SecurityMode;
 import mekanism.common.content.boiler.BoilerMultiblockData;
 import mekanism.common.content.evaporation.EvaporationMultiblockData;
@@ -106,7 +107,10 @@ final class Measurements {
         }
         if (tile instanceof TileEntityFactory<?> factory) {
             if (dial == Dial.FACTORY_POWER) return of(factory.getLastUsage());
-            if (dial == Dial.FACTORY_LANES) return Counters.lanes(factory.progress);
+            if (dial == Dial.FACTORY_LANES || dial == Dial.FACTORY_CYCLES) {
+                return Counters.lanes(((FactoryActivity) factory).machinometry$activeLanes(),
+                        factory.progress, factory.getTicksRequired(), dial == Dial.FACTORY_CYCLES);
+            }
         }
         return Platform.chemicals(dial, tile);
     }
