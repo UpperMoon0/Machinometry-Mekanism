@@ -43,3 +43,9 @@ Maven dependency versions include the Mekanism build number. The loader reads th
 Save the server output to a fresh log and run `python tools/accept.py server.log`. Add `--benchmark` when the tank farm is enabled. The check requires a positive report of completed tests. Some loader failures leave the process exit code unchanged.
 
 Use `python tools/check_jar.py ADDON.jar MEKANISM.jar GENERATORS.jar` on a release candidate to verify the loader's actual minimum versions, the required Mixin classes and the absence of test fixtures.
+
+## Checking a legacy release archive
+
+Use `python tools/check_legacy.py 1.12.2 <jar>` or `python tools/check_legacy.py 1.16.5 <jar>` to check the release archive. Supply the path to the reobfuscated binary. Each recipe must point to its registered meter. The checker verifies matching blockstates, item models, block models, custom textures, mod metadata, license and test class exclusion. The 1.16.5 check also requires loot tables.
+
+Add `--world-log <path>` to require the corresponding integrated-world success marker and a clean Gradle shutdown. Keep each launch in its own fresh log.

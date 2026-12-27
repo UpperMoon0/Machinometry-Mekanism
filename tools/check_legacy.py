@@ -1,0 +1,62 @@
+"""Check a legacy release jar and optionally require a real integrated-world result."""
+from argparse import ArgumentParser
+import json
+from pathlib import Path
+from zipfile import ZipFile
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def check(path, version):
+    old = version == '1.12.2'
+    expected = 12 if old else 31
+    assets = 'assets/machinometry_mekanism/'
+    recipes = assets + 'recipes/' if old else 'data/machinometry_mekanism/recipes/'
+    with ZipFile(path) as jar:
+        entries = set(jar.namelist())
+        require(jar.testzip() is None, 'Corrupt jar')
+        require('LICENSE' in entries, 'License missing')
+        require(('mcmod.info' if old else 'META-INF/mods.toml') in entries, 'Mod metadata missing')
+        require(not any('Smoke.class' in name or name.endswith('/Side.class') for name in entries),
+                'Development classes in release')
+        require('com/nstut/machinometry/mekanism/MekanismMeters.class' in entries, 'Missing entry point')
+
+        def keys(prefix):
+            return {Path(name).stem for name in entries if name.startswith(prefix) and name.endswith('.json')}
+
+        meters = keys(recipes)
+        require(len(meters) == expected, f'Found {len(meters)} recipes instead of {expected}')
+        require(meters == keys(assets + 'blockstates/'), 'Blockstates and recipes differ')
+        if not old:
+            require(meters == keys('data/machinometry_mekanism/loot_tables/blocks/'), 'Loot tables differ')
+        for meter in sorted(meters):
+            recipe = json.loads(jar.read(recipes + meter + '.json'))
+            require(recipe['result']['item'] == 'machinometry_mekanism:' + meter, f'Wrong output for {meter}')
+            require(assets + 'models/item/' + meter + '.json' in entries, f'Missing item model for {meter}')
+            states = json.loads(jar.read(assets + 'blockstates/' + meter + '.json'))['variants']
+            require(len(states) == (6 if old else 12), f'Missing orientations for {meter}')
+            for variant in states.values():
+                model = variant['model'].split(':')[1].split('/')[-1]
+                mesh = json.loads(jar.read(assets + 'models/block/' + model + '.json'))
+                for texture in mesh.get('textures', {}).values():
+                    if texture.startswith('machinometry_mekanism:'):
+                        require(assets + 'textures/' + texture.split(':')[1] + '.png' in entries, texture)
+    print(f'Checked {expected} instruments for {version}')
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('version', choices=['1.12.2', '1.16.5'])
+    parser.add_argument('jar', type=Path)
+    parser.add_argument('--world-log', type=Path)
+    args = parser.parse_args()
+    check(args.jar, args.version)
+    if args.world_log:
+        marker = '1122_TANK' if args.version == '1.12.2' else '1165_TANK_FACTORY'
+        text = args.world_log.read_text(errors='replace')
+        require('MACHINOMETRY_MEKANISM_' + marker + '_PASS' in text, 'No successful world test')
+        require('BUILD SUCCESSFUL' in text and 'BUILD FAILED' not in text, 'Launch did not complete cleanly')
+        print('Integrated-world test passed')
