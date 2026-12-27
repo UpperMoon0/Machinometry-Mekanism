@@ -39,11 +39,11 @@ for platform, count in (("forge-1.20.1", 37), ("neoforge-1.21.1", 33)):
         assert len(variants) == 12
         for variant in variants.values():
             model = model_family(variant["model"])
-            if "lamp" in model["textures"]:
+            if "elements" not in model:
                 model = model_family(model["parent"])
             for ref in model["textures"].values():
                 assert (assets / "textures" / (ref.split(":")[1] + ".png")).exists()
-            for element in model_family(model["parent"])["elements"]:
+            for element in model["elements"]:
                 for i, (start, end) in enumerate(zip(element["from"], element["to"])):
                     assert (2 if i == 2 else 1) <= start < end <= (16 if i == 2 else 15)
     assert len(distinct) == count

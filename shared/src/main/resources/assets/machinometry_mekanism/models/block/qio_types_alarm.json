@@ -1,6 +1,1 @@
-{
-  "parent": "machinometry_mekanism:block/qio_types",
-  "textures": {
-    "lamp": "minecraft:block/redstone_block"
-  }
-}
+{"parent":"machinometry_mekanism:block/qio_types","textures":{"lamp":"machinometry_mekanism:block/workshop/alert"}}

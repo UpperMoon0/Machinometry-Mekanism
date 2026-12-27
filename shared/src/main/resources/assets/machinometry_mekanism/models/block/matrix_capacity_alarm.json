@@ -1,6 +1,1 @@
-{
-  "parent": "machinometry_mekanism:block/matrix_capacity",
-  "textures": {
-    "lamp": "minecraft:block/redstone_block"
-  }
-}
+{"parent":"machinometry_mekanism:block/matrix_capacity","textures":{"lamp":"machinometry_mekanism:block/workshop/alert"}}
