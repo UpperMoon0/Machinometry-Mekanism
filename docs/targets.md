@@ -33,3 +33,7 @@ The GameTests exercise simulated insertion, partial acceptance, the full alarm a
 For a headless benchmark add `-PfactoryBenchmark` to the server command. The test places upward-facing probes on 10, 100 and 1,000 chemical tanks in one growing layout. Each stage checks that every reading is available and records the built-in 100-tick server sample window after 50 warmup ticks. The reported heap includes the whole game process, and server tick cost includes tank simulation. These figures do not measure client rendering or multiplayer traffic.
 
 Maven dependency versions include the Mekanism build number. The loader reads three-component versions from the upstream manifests, so the minimum runtime versions are 10.4.16 and 10.7.20 respectively.
+
+Save the server output to a fresh log and run `python tools/accept.py server.log`. Add `--benchmark` when the tank farm is enabled. The check requires a positive report of completed tests. Some loader failures leave the process exit code unchanged.
+
+Use `python tools/check_jar.py ADDON.jar MEKANISM.jar GENERATORS.jar` on a release candidate to verify the loader's actual minimum versions, the required Mixin classes and the absence of test fixtures.
