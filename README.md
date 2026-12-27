@@ -21,7 +21,7 @@ This project is in development. The table lists the candidate builds and matchin
 
 Install matching builds of [Machinometry](https://github.com/UpperMoon0/Machinometry), [Mekanism](https://modrinth.com/mod/mekanism) and this addon on both server and client. For reactors, turbines and generators, include the matching Mekanism Generators module. The other Machinometry addons are independent.
 
-Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2) has 12 instruments for gas, infusion, factory power, activity, cables, matrices, boilers and evaporation. [Forge 1.16.5](platforms/forge-1.16.5) has 31, including separate chemical types, reactor instruments and public QIO storage. The [instrument guide](docs/instruments.md) lists the differences.
+Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2) has 14 instruments for gas, infusion, factory power, activity, cables, matrices, miners, boilers and evaporation. [Forge 1.16.5](platforms/forge-1.16.5) has 34, including separate chemical types, reactor instruments and public QIO storage. The [instrument guide](docs/instruments.md) lists the differences.
 
 ## First reading
 

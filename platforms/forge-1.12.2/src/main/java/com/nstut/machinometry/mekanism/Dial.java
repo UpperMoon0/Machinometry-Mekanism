@@ -7,6 +7,8 @@ import java.util.Locale;
 
 enum Dial {
     CHEMICAL_FLOW("mB/t", 1000),
+    MINER_REMAINING("blocks", 10000),
+    MATRIX_OUTPUT_FE("FE/t", 40000),
     GAS_TANK("mB", 64000),
     INFUSION_TANK("mB", 64000),
     CABLE_BUFFER("J", 100000),

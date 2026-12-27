@@ -6,6 +6,6 @@ Place the instrument against its target and use it for an exact reading and rece
 
 Requires [Machinometry](https://github.com/UpperMoon0/Machinometry) and [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) on the server and client. Add Mekanism Generators to monitor reactors, generators and turbines.
 
-The catalogue follows the installed Mekanism generation. Minecraft 1.12.2 includes 12 instruments and 1.16.5 includes 31. Use the guide to check which chemical, reactor and factory readings your version supports.
+The catalogue follows the installed Mekanism generation. Minecraft 1.12.2 includes 14 instruments and 1.16.5 includes 34. Use the guide to check which chemical, reactor and factory readings your version supports.
 
 [Instrument guide](https://github.com/UpperMoon0/Machinometry-Mekanism/blob/main/docs/instruments.md) · [NsTut Discord](https://discord.gg/4vD9WuT2As)

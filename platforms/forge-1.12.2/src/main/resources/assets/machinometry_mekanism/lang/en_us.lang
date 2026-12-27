@@ -10,3 +10,5 @@ tile.machinometry_mekanism.cable_buffer.name=Cable Buffer Gauge
 tile.machinometry_mekanism.boiler_temperature.name=Boiler Temperature Gauge
 tile.machinometry_mekanism.boiler_rate.name=Boiler Rate Meter
 tile.machinometry_mekanism.evaporation_rate.name=Estimated Evaporation Rate Meter
+tile.machinometry_mekanism.miner_remaining.name=Miner Target Count Gauge
+tile.machinometry_mekanism.matrix_output_fe.name=Matrix Output FE Meter

@@ -11,6 +11,28 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class LegacyMeterTest {
+    @Test public void convertsMatrixRateAndLimitWithoutClippingToPortWidth() {
+        Reading sample = MatrixConversion.toForge(10000000000.5, 20000000000d, 0.4);
+        assertEquals(0, new BigDecimal("4000000000.2").compareTo(sample.value()));
+        assertEquals(8000000000L, sample.capacity().longValueExact());
+        assertEquals(3, MatrixConversion.toForge(4, 8, 0.75).value().intValueExact());
+        assertFalse(MatrixConversion.toForge(7, 8, 0).available());
+        assertFalse(MatrixConversion.toForge(Double.NaN, 8, 1).available());
+    }
+
+    @Test public void minerSwitchesFromSearchTallyToRemainingTargets() {
+        java.util.BitSet first = new java.util.BitSet();
+        first.set(10);
+        first.set(41);
+        java.util.BitSet second = new java.util.BitSet();
+        second.set(800);
+        java.util.List<java.util.BitSet> chunks = java.util.Arrays.asList(first, second);
+        assertEquals(17, MinerTargets.count(true, 17, chunks).value().longValueExact());
+        assertEquals(3, MinerTargets.count(false, 17, chunks).value().longValueExact());
+        first.clear(41);
+        assertEquals(2, MinerTargets.count(false, 17, chunks).value().longValueExact());
+    }
+
     @Test public void everyDialHasAUniqueModelAndPlacementStates() {
         Set<String> ids = new HashSet<>();
         for (Dial dial : Dial.values()) {

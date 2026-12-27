@@ -64,6 +64,9 @@ public final class MeterSmoke {
             long expected = tile.getGasTank().getCapacity();
             check(gauge.reading().available() && gauge.reading().capacity().longValueExact() == expected &&
                     gauge.reading().value().longValueExact() == expected, "Merged tank mismatch");
+            com.nstut.machinometry.api.Reading lanes = Measurements.read(Dial.FACTORY_LANES, level.getBlockEntity(machine));
+            check(lanes.available() && lanes.value().intValueExact() == 2 && lanes.capacity().intValueExact() == 3,
+                    "Active lane count mismatch");
             check(power.reading().available() && power.reading().value().signum() > 0, "Missing factory draw");
             level.setBlockAndUpdate(tank, Blocks.AIR.defaultBlockState());
         } else if (age == 245) {
@@ -74,6 +77,8 @@ public final class MeterSmoke {
                     "Factory output mismatch");
             ProbeBlockEntity power = (ProbeBlockEntity) level.getBlockEntity(machine.north());
             check(power.reading().available() && power.reading().value().signum() == 0, "Idle draw");
+            com.nstut.machinometry.api.Reading lanes = Measurements.read(Dial.FACTORY_LANES, factory);
+            check(lanes.available() && lanes.value().signum() == 0, "Factory lanes remained active");
             System.out.println("MACHINOMETRY_MEKANISM_1165_TANK_FACTORY_PASS");
             passed = true;
         }

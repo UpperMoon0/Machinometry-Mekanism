@@ -11,6 +11,24 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class LegacyMeterTest {
+    @Test public void countsActiveLanesWithoutTreatingPausedLanesAsBusy() {
+        boolean[] states = {true, false, true};
+        Reading sample = LegacySnapshots.lanes(states);
+        states[0] = false;
+        assertEquals(2, sample.value().intValueExact());
+        assertEquals(3, sample.capacity().intValueExact());
+        assertEquals(1, LegacySnapshots.lanes(states).value().intValueExact());
+        assertTrue(LegacySnapshots.lanes(new boolean[9]).available());
+        assertFalse(LegacySnapshots.lanes(null).available());
+    }
+
+    @Test public void pinnedMekanismProvidesSnapshots() throws Exception {
+        assertEquals(boolean[].class, mekanism.common.tile.factory.TileEntityFactory.class
+                .getDeclaredField("activeStates").getType());
+        assertEquals(mekanism.api.math.FloatingLong.class, mekanism.common.content.network.EnergyNetwork.class
+                .getDeclaredField("prevTransferAmount").getType());
+    }
+
     @Test public void everyDialHasAUniqueModelAndPlacementStates() {
         Set<String> ids = new HashSet<>();
         for (Dial dial : Dial.values()) {

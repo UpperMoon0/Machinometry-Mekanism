@@ -35,6 +35,11 @@ final class Measurements {
     private static final NetworkSamples<QIOFrequency, Reading> TYPES =
             new NetworkSamples<>(1, q -> of(q.getTotalItemTypes(false), q.getTotalItemTypeCapacity()));
 
+    private static final NetworkSamples<EnergyNetwork, Reading> EMISSION =
+            new NetworkSamples<>(1, LegacySnapshots::emission);
+    private static final NetworkSamples<TileEntityFactory<?>, Reading> LANES =
+            new NetworkSamples<>(1, LegacySnapshots::factory);
+
     static Reading read(Dial dial, TileEntity target) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
         long tick = target.getLevel().getGameTime();
@@ -43,10 +48,10 @@ final class Measurements {
             return tube.getTransmitter().hasTransmitterNetwork()
                     ? FLOW.read(tube.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
         }
-        if (dial == Dial.CABLE_BUFFER && target instanceof TileEntityUniversalCable) {
+        if ((dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) && target instanceof TileEntityUniversalCable) {
             TileEntityUniversalCable cable = (TileEntityUniversalCable) target;
             return cable.getTransmitter().hasTransmitterNetwork()
-                    ? BUFFER.read(cable.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+                    ? (dial == Dial.CABLE_FLOW ? EMISSION : BUFFER).read(cable.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
         }
         if (!(target instanceof TileEntityMekanism)) return unavailable();
         TileEntityMekanism tile = (TileEntityMekanism) target;
@@ -57,6 +62,10 @@ final class Measurements {
             MultiblockData data = ((IMultiblock<?>) tile).getMultiblock();
             return data.isFormed() ? formed(dial, data) : unavailable();
         }
+        if (dial == Dial.MINER_REMAINING && tile instanceof mekanism.common.tile.machine.TileEntityDigitalMiner)
+            return of(((mekanism.common.tile.machine.TileEntityDigitalMiner) tile).getToMine());
+        if (dial == Dial.FACTORY_LANES && tile instanceof TileEntityFactory<?>)
+            return LANES.read((TileEntityFactory<?>) tile, tick);
         if (tile instanceof TileEntityFactory<?> && dial == Dial.FACTORY_POWER)
             return of(((TileEntityFactory<?>) tile).getLastUsage());
         if (tile instanceof IQIOFrequencyHolder) {

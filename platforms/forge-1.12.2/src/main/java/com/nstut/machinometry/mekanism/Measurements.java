@@ -3,6 +3,7 @@ package com.nstut.machinometry.mekanism;
 import com.nstut.machinometry.api.NetworkSamples;
 import com.nstut.machinometry.api.Reading;
 import mekanism.common.base.IActiveState;
+import mekanism.common.content.miner.ThreadMinerSearch;
 import mekanism.common.security.ISecurityTile;
 import mekanism.common.tier.GasTankTier;
 import mekanism.common.tile.*;
@@ -23,11 +24,22 @@ final class Measurements {
     private static final NetworkSamples<EnergyNetwork, Reading> BUFFER =
             new NetworkSamples<>(1, n -> of(n.getBuffer().amount, n.getCapacityAsDouble()));
 
+    // Match the miner's GUI. Count the completed search bitsets at most once per sample window.
+    private static final NetworkSamples<TileEntityDigitalMiner, Reading> MINER =
+            new NetworkSamples<>(10, miner -> {
+                ThreadMinerSearch search = miner.searcher;
+                // FINISHED can become visible before the search thread publishes its map.
+                boolean searching = search.isAlive() || search.state == ThreadMinerSearch.State.SEARCHING;
+                return MinerTargets.count(searching, search.found, miner.oresToMine.values());
+            });
+
     static Reading read(Dial dial, TileEntity tile) {
         if (tile == null || tile.isInvalid() || tile.getWorld() == null) return unavailable();
         if (tile instanceof ISecurityTile && SecurityUtils.getSecurity((ISecurityTile) tile, Side.SERVER)
                 != ISecurityTile.SecurityMode.PUBLIC) return unavailable();
         long tick = tile.getWorld().getTotalWorldTime();
+        if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityDigitalMiner)
+            return MINER.read((TileEntityDigitalMiner) tile, tick);
         if (dial == Dial.CHEMICAL_FLOW && tile instanceof TileEntityPressurizedTube) {
             TileEntityPressurizedTube tube = (TileEntityPressurizedTube) tile;
             return tube.getTransmitter().hasTransmitterNetwork()
@@ -59,6 +71,9 @@ final class Measurements {
             switch (dial) {
                 case MATRIX_CAPACITY: return of(matrix.getEnergy(), matrix.getMaxEnergy());
                 case MATRIX_INPUT: return of(matrix.getLastInput(), matrix.getTransferCap());
+                case MATRIX_OUTPUT_FE:
+                    return MatrixConversion.toForge(matrix.getLastOutput(), matrix.getTransferCap(),
+                            mekanism.common.config.MekanismConfig.current().general.TO_FORGE.val());
                 case MATRIX_OUTPUT: return of(matrix.getLastOutput(), matrix.getTransferCap());
                 default: return unavailable();
             }

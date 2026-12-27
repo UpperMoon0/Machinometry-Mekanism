@@ -12,7 +12,7 @@ def require(condition, message):
 
 def check(path, version):
     old = version == '1.12.2'
-    expected = 12 if old else 31
+    expected = 14 if old else 34
     assets = 'assets/machinometry_mekanism/'
     recipes = assets + 'recipes/' if old else 'data/machinometry_mekanism/recipes/'
     with ZipFile(path) as jar:
