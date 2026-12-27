@@ -35,6 +35,11 @@ final class Measurements {
 
     static Reading read(Dial dial, TileEntity tile) {
         if (tile == null || tile.isInvalid() || tile.getWorld() == null) return unavailable();
+        // The miner occupies 3 x 2 x 3 blocks. Resolve the outer casing before checking security.
+        if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityBoundingBlock) {
+            tile = ((TileEntityBoundingBlock) tile).getMainTile();
+            if (!(tile instanceof TileEntityDigitalMiner) || tile.isInvalid()) return unavailable();
+        }
         if (tile instanceof ISecurityTile && SecurityUtils.getSecurity((ISecurityTile) tile, Side.SERVER)
                 != ISecurityTile.SecurityMode.PUBLIC) return unavailable();
         long tick = tile.getWorld().getTotalWorldTime();

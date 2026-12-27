@@ -17,6 +17,8 @@ import mekanism.common.lib.multiblock.*;
 import mekanism.common.lib.security.SecurityMode;
 import mekanism.common.tier.ChemicalTankTier;
 import mekanism.common.tile.TileEntityChemicalTank;
+import mekanism.common.tile.TileEntityBoundingBlock;
+import mekanism.common.tile.machine.TileEntityDigitalMiner;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.factory.TileEntityFactory;
 import mekanism.common.tile.transmitter.*;
@@ -42,6 +44,11 @@ final class Measurements {
 
     static Reading read(Dial dial, TileEntity target) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
+        // Resolve the outer miner casing before checking the controller's security.
+        if (dial == Dial.MINER_REMAINING && target instanceof TileEntityBoundingBlock) {
+            target = ((TileEntityBoundingBlock) target).getMainTile();
+            if (!(target instanceof TileEntityDigitalMiner) || target.isRemoved()) return unavailable();
+        }
         long tick = target.getLevel().getGameTime();
         if (dial == Dial.CHEMICAL_FLOW && target instanceof TileEntityPressurizedTube) {
             TileEntityPressurizedTube tube = (TileEntityPressurizedTube) target;
@@ -62,8 +69,8 @@ final class Measurements {
             MultiblockData data = ((IMultiblock<?>) tile).getMultiblock();
             return data.isFormed() ? formed(dial, data) : unavailable();
         }
-        if (dial == Dial.MINER_REMAINING && tile instanceof mekanism.common.tile.machine.TileEntityDigitalMiner)
-            return of(((mekanism.common.tile.machine.TileEntityDigitalMiner) tile).getToMine());
+        if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityDigitalMiner)
+            return of(((TileEntityDigitalMiner) tile).getToMine());
         if (dial == Dial.FACTORY_LANES && tile instanceof TileEntityFactory<?>)
             return LANES.read((TileEntityFactory<?>) tile, tick);
         if (tile instanceof TileEntityFactory<?> && dial == Dial.FACTORY_POWER)

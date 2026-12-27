@@ -29,7 +29,8 @@ public final class MeterSmoke {
         if (++age == 1) {
             // BlockStateMachine.MachineType.DIGITAL_MINER is machine block 1, metadata 4.
             level.setBlockState(miner, MekanismBlocks.MachineBlock.getStateFromMeta(4));
-            level.setBlockState(miner.north(), ForgeRegistries.BLOCKS.getValue(
+            ((mekanism.common.base.IBoundingBlock) level.getTileEntity(miner)).onPlace();
+            level.setBlockState(miner.north(2), ForgeRegistries.BLOCKS.getValue(
                     new ResourceLocation(MekanismMeters.ID, "miner_remaining")).getDefaultState());
             level.setBlockState(tank, MekanismBlocks.GasTank.getDefaultState());
             level.setBlockState(tank.north(), ForgeRegistries.BLOCKS.getValue(
@@ -47,7 +48,7 @@ public final class MeterSmoke {
             int expected = tile.gasTank.getMaxGas();
             if (!gauge.reading().available() || gauge.reading().capacity().intValueExact() != expected
                     || gauge.reading().value().intValueExact() != expected) throw new AssertionError("Gas tank mismatch");
-            ProbeBlockEntity targets = (ProbeBlockEntity) level.getTileEntity(miner.north());
+            ProbeBlockEntity targets = (ProbeBlockEntity) level.getTileEntity(miner.north(2));
             if (!targets.reading().available() || targets.reading().value().signum() != 0)
                 throw new AssertionError("Idle miner should have zero targets");
             level.setBlockToAir(miner);
@@ -55,7 +56,7 @@ public final class MeterSmoke {
         } else if (age == 55) {
             if (((ProbeBlockEntity) level.getTileEntity(tank.north())).reading().available())
                 throw new AssertionError("Stale gas amount");
-            if (((ProbeBlockEntity) level.getTileEntity(miner.north())).reading().available())
+            if (((ProbeBlockEntity) level.getTileEntity(miner.north(2))).reading().available())
                 throw new AssertionError("Stale miner target count");
             System.out.println("MACHINOMETRY_MEKANISM_1122_TANK_PASS");
             passed = true;

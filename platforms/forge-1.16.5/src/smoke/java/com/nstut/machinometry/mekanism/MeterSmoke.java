@@ -40,7 +40,11 @@ public final class MeterSmoke {
         if (level == null || level.players().isEmpty()) return;
         if (tank == null) tank = level.getSharedSpawnPos().offset(3, 4, 0);
         BlockPos machine = tank.east(2);
+        BlockPos miner = machine.east(5);
         if (++age == 1) {
+            place(level, miner, "mekanism:digital_miner");
+            ((mekanism.common.tile.machine.TileEntityDigitalMiner) level.getBlockEntity(miner)).onPlace();
+            place(level, miner.north(2), "machinometry_mekanism:miner_remaining");
             place(level, tank, "mekanism:basic_chemical_tank");
             place(level, tank.north(), "machinometry_mekanism:chemical_tank");
             place(level, machine, "mekanism:basic_smelting_factory");
@@ -68,8 +72,12 @@ public final class MeterSmoke {
             check(lanes.available() && lanes.value().intValueExact() == 2 && lanes.capacity().intValueExact() == 3,
                     "Active lane count mismatch");
             check(power.reading().available() && power.reading().value().signum() > 0, "Missing factory draw");
+            ProbeBlockEntity targets = (ProbeBlockEntity) level.getBlockEntity(miner.north(2));
+            check(targets.reading().available() && targets.reading().value().signum() == 0, "Idle miner target count");
+            level.setBlockAndUpdate(miner, Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(tank, Blocks.AIR.defaultBlockState());
         } else if (age == 245) {
+            check(!((ProbeBlockEntity) level.getBlockEntity(miner.north(2))).reading().available(), "Stale miner targets");
             check(!((ProbeBlockEntity) level.getBlockEntity(tank.north())).reading().available(), "Stale gas amount");
             TileEntityFactory<?> factory = (TileEntityFactory<?>) level.getBlockEntity(machine);
             check(factory.getInventorySlots(null).stream().map(slot -> slot.getStack())

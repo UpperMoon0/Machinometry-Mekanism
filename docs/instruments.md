@@ -7,6 +7,8 @@ The full catalogue below describes Minecraft 1.20.1 and 1.21.1. Earlier versions
 - **1.16.5** uses the split gas, infusion, pigment and slurry system. Factory power and active lanes, cable flow and buffer, miner target count and antimatter stock are available. Factory cycle counters, SPS processing and antimatter production rates are absent.
 - **1.12.2** provides the Gas Tank Gauge, Chemical Flow Meter for gas tubes, Infusion Tank Gauge for the Metallurgic Infuser, Cable Buffer, Matrix Capacity, Matrix Input and Output, Matrix Output FE, Miner Target Count, Factory Power, Machine Activity, Boiler Temperature, Boiler Rate and Evaporation Rate. The FE reading retains fractional values using the configured conversion ratio.
 
+On Forge 1.12.2 and 1.16.5, mount the Miner Target Count gauge on the **outside** of the Digital Miner’s three-by-three footprint. It reads the controller through the casing. An unloaded controller or restricted machine gives no reading.
+
 Attach the back of the gauge to the target. Use a formed casing or port for multiblocks. A meter marked per tick samples every game tick. Other displays sample every ten ticks. The average covers up to 60 available samples. Exact readings can exceed the scale of the needle.
 
 ## Chemical handling
