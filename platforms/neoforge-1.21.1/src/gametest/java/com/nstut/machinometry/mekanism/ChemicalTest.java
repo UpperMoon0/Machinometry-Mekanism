@@ -4,6 +4,10 @@ import com.nstut.machinometry.api.ProbeBlock;
 import com.nstut.machinometry.api.ProbeBlockEntity;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
+import mekanism.api.RelativeSide;
+import mekanism.common.lib.transmitter.TransmissionType;
+import mekanism.common.tile.component.config.DataType;
+import net.minecraft.core.Direction;
 import mekanism.common.registries.MekanismChemicals;
 import mekanism.common.tile.TileEntityChemicalTank;
 import mekanism.common.tile.transmitter.TileEntityPressurizedTube;
@@ -55,15 +59,26 @@ public final class ChemicalTest {
         BlockPos tube = gauge.south();
         BlockPos sink = tube.east();
         helper.setBlock(sink, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_chemical_tank")));
+        // Direct GameTest placement bypasses the item's default side configuration.
+        // Configure only the face connected to the tube, before it caches acceptors.
+        var receiver = (TileEntityChemicalTank) helper.getBlockEntity(sink);
+        var input = RelativeSide.fromDirections(receiver.getDirection(), Direction.WEST);
+        receiver.getConfig().getConfig(TransmissionType.CHEMICAL).setDataType(DataType.INPUT, input);
+        receiver.getConfig().sideChanged(TransmissionType.CHEMICAL, input);
         helper.setBlock(tube, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_pressurized_tube")));
         helper.setBlock(gauge, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("machinometry_mekanism:chemical_flow")));
-        var tank = ((TileEntityChemicalTank) helper.getBlockEntity(sink)).getChemicalTank();
+        var tank = receiver.getChemicalTank();
         var probe = (ProbeBlockEntity) helper.getBlockEntity(gauge);
-        tank.insert(MekanismChemicals.HYDROGEN.asStack(tank.getCapacity() - 3), Action.EXECUTE, AutomationType.EXTERNAL);
+        tank.setStack(MekanismChemicals.HYDROGEN.asStack(tank.getCapacity() - 3));
+        helper.assertTrue(tank.getStored() == tank.getCapacity() - 3, "Fixture needs three free units");
         helper.runAfterDelay(15, () -> {
             var pipe = ((TileEntityPressurizedTube) helper.getBlockEntity(tube)).getTransmitter();
             helper.assertTrue(pipe.hasTransmitterNetwork(), "Missing chemical network");
-            pipe.getTransmitterNetwork().getChemicalTank().insert(MekanismChemicals.HYDROGEN.asStack(20), Action.EXECUTE, AutomationType.INTERNAL);
+            var network = pipe.getTransmitterNetwork();
+            helper.assertTrue(network.getAcceptorCount() == 1, "Expected one connected chemical receiver");
+            var rejected = network.getChemicalTank().insert(MekanismChemicals.HYDROGEN.asStack(20),
+                    Action.EXECUTE, AutomationType.INTERNAL);
+            helper.assertTrue(rejected.isEmpty(), "Unable to supply tube network");
         });
         long[] emitted = {0};
         for (int tick = 16; tick <= 30; tick++) {
@@ -73,8 +88,8 @@ public final class ChemicalTest {
             });
         }
         helper.runAfterDelay(31, () -> {
-            helper.assertTrue(tank.getStored() == tank.getCapacity(), "Target did not receive hydrogen");
-            helper.assertTrue(emitted[0] == 3, "Retries or partial transfers counted incorrectly");
+            helper.assertTrue(tank.getStored() == tank.getCapacity(), "Target still needs " + tank.getNeeded() + " mB");
+            helper.assertTrue(emitted[0] == 3, "Expected 3 mB emitted, got " + emitted[0]);
             helper.succeed();
         });
     }
