@@ -84,3 +84,6 @@ tasks.register('stageGameTestTemplates', Copy) {
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     dependsOn 'stageGameTestTemplates'
 }
+
+jar { from('../../LICENSE') }
+sourcesJar { from('../../LICENSE') }

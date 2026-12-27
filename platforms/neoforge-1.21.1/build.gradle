@@ -65,3 +65,6 @@ if (providers.gradleProperty("factoryBenchmark").isPresent()) {
     sourceSets.main.java.srcDir 'src/benchmark/java'
     sourceSets.main.resources.srcDir 'src/benchmark/resources'
 }
+
+jar { from('../../LICENSE') }
+sourcesJar { from('../../LICENSE') }

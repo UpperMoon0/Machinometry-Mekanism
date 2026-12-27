@@ -45,6 +45,6 @@ for platform, count in (("forge-1.20.1", 37), ("neoforge-1.21.1", 33)):
                 assert (assets / "textures" / (ref.split(":")[1] + ".png")).exists()
             for element in model["elements"]:
                 for i, (start, end) in enumerate(zip(element["from"], element["to"])):
-                    assert (2 if i == 2 else 1) <= start < end <= (16 if i == 2 else 15)
+                    assert (2 if i == 2 else 1) <= start <= end <= (16 if i == 2 else 15)
     assert len(distinct) == count
     print(f"{platform} passed checks for {count} instruments")

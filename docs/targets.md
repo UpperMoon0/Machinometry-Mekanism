@@ -21,7 +21,7 @@ Both candidates depend on the specified Machinometry binary. Use the matching Ja
 ./gradlew -p platforms/forge-1.20.1 -PgameTests runGameTestServer
 ```
 
-The GameTests exercise simulated insertion, partial acceptance, the full alarm and removal on a real basic chemical tank. A second fixture offers twenty mB through a pressurized tube to a tank with only three mB free and checks every sampled tick for retries. Regenerate the checked-in models and recipes with `python tools/generate.py` using Pillow and DejaVu Sans Bold. Run `python tools/check_assets.py` to validate them.
+The GameTests exercise simulated insertion, partial acceptance, the full alarm and removal on a real basic chemical tank. A second fixture offers twenty mB through a pressurized tube to a tank with only three mB free and checks every sampled tick for retries. Regenerate recipes with `python tools/generate.py`. The foundation workshop in `tools/models` generates native-resolution housings. Run `python tools/check_assets.py` to validate them.
 
 ## Hook boundaries
 
