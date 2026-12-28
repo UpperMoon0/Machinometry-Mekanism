@@ -25,6 +25,9 @@ public final class WorkshopLine {
     @SubscribeEvent
     public static void bake(ModelEvent.ModifyBakingResult event) {
         if (!ModList.get().isLoaded("ponder")) return;
+        WorkshopMultiblocks.register(data -> data.inputTank.setStackUnchecked(
+                new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,
+                        Math.max(1, data.getMaxFluid() / 2))));
         wrap(event, MekanismBlocks.BASIC_PRESSURIZED_TUBE.get(), MekanismBlocks.BASIC_CHEMICAL_TANK.get());
         wrap(event, MekanismBlocks.BASIC_UNIVERSAL_CABLE.get(), MekanismBlocks.BASIC_ENERGY_CUBE.get());
     }

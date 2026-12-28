@@ -1,6 +1,6 @@
 # Build a Mekanism control panel
 
-Start with one tank and a warning lamp. Then add a second dial where you can see it from the factory floor. The [instrument guide](instruments.md) lists compatible machines and the units on each dial.
+Start with a tank and a warning lamp. The [instrument guide](instruments.md) lists compatible machines and units.
 
 ![The green scale shows a Chemical Tank Gauge reading 32,000 mB, half the capacity of this tank.](workshop.png)
 
@@ -8,7 +8,7 @@ Start with one tank and a warning lamp. Then add a second dial where you can see
 
 ## 1. Light a lamp at half capacity
 
-Bring a normal, public tank, two matching gauges, a compass and a redstone lamp. A creative tank has no useful fill percentage.
+Bring a public tank, a matching gauge and a redstone lamp. A creative tank has no useful fill percentage.
 
 | Minecraft | Tank | Gauge |
 | --- | --- | --- |
@@ -17,13 +17,19 @@ Bring a normal, public tank, two matching gauges, a compass and a redstone lamp.
 | 1.21.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge |
 
 1. Place the first gauge on the tank. Face the display and right-click with an empty hand. An empty, connected tank should show zero and a capacity. If the needle is hidden, check the tank’s access settings and the block immediately behind the dial.
-2. Put the other gauge on a wall within 64 blocks. Hold the compass in your main hand. Use it on the tank gauge, then on the wall gauge within 1,200 game ticks, about a minute. Inspect the wall gauge with an empty hand to check the source coordinates.
-3. Sneak and right-click the wall gauge with an empty hand until its alarm reads **50%**. The first click from the default 100% disables the alarm. Keep clicking through 10%, 20% and so on. Place the lamp next to the wall gauge.
-4. Feed hydrogen into the tank. The wall lamp should turn on when the amount reaches half the capacity. The local alarm still has its original setting. Drain some hydrogen and watch the wall lamp turn off.
+2. Sneak and right-click the gauge with an empty hand until the threshold reads **50%**. Place the lamp beside it.
+3. Feed hydrogen into the tank. The lamp should turn on at half capacity. Drain some hydrogen and watch it turn off.
 
 For a tank that holds 64,000 mB, the lamp comes on at 32,000 mB. A comparator reading the same dial gives **7** at exactly half and **15** at full capacity. The alarm uses the exact fraction before the comparator rounds down.
 
-Keep both chunks ticking. A hidden needle at the wall means the reading is unavailable, even if the lamp is off. Use the compass on the wall gauge to unlink it. If you replace the source gauge, unlink the receiver and repeat step 2.
+With Machinometry: Create and Create 6 on Minecraft 1.20.1 or 1.21.1, you can show a reading from any Machinometry instrument on a Display Board.
+
+1. Mount the gauge on its machine and check the reading with an empty hand.
+2. Assemble a Display Board and drive it with a spinning cogwheel.
+3. Hold a Display Link and right-click the board to select the destination.
+4. Without sneaking, place the link on a free face of the gauge. Open the link, choose **Instrument Reading**, select a row and confirm.
+
+The link refreshes once per second. Two dashes mean the reading is unavailable. Keep the gauge, machine and display loaded and within Create’s link range. For a warning lamp, use the alarm output at the gauge.
 
 ## 2. Trace a slow factory
 
