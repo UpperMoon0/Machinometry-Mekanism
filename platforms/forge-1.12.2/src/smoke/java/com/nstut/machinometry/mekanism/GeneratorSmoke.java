@@ -30,6 +30,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 /** Kept off the base-only smoke path when the optional Generators module is absent. */
 final class GeneratorSmoke {
     private static double energy;
+    private static int producingTicks;
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
@@ -119,16 +120,21 @@ final class GeneratorSmoke {
             fusion.getTritiumTank().receive(new GasStack(MekanismFluids.Tritium, 500), true);
             world.getTileEntity(core.east(2)).getCapability(Capabilities.LASER_RECEPTOR_CAPABILITY, EnumFacing.EAST)
                     .receiveLaserEnergy(2E9, EnumFacing.EAST);
-        } else if (age == 66) {
+        } else if (age > 65 && age < 90) {
             TileEntityTurbineCasing valve = (TileEntityTurbineCasing) world.getTileEntity(valvePos);
             double generated = valve.getEnergy() - energy;
             Reading production = Measurements.read(Dial.TURBINE_PRODUCTION, valve);
             Reading speed = Measurements.read(Dial.TURBINE_ROTATION, valve);
-            require(generated > 0 && production.available() && Math.abs(generated - production.value().doubleValue()) < 1E-6,
-                    "Steam production differs from generated energy");
+            energy = valve.getEnergy();
+            require(production.available(), "Steam production unavailable on a formed turbine");
+            require(Math.abs(generated - production.value().doubleValue()) < 1E-6,
+                    "Turbine tick " + age + " generated " + generated + " J, reported " + production.value());
+            if (generated == 0) return;
+            producingTicks++;
             require(speed.available() && speed.value().signum() > 0 && speed.value().doubleValue() <= 100,
                     "Invalid live turbine rotation");
         } else if (age == 90) {
+            require(producingTicks > 0, "No turbine production over the observation window");
             require(probe(world, valvePos).available() && probe(world, valvePos).value().signum() > 0
                     && probe(world, wheel.north(2)).available() && probe(world, wheel.north(2)).value().signum() > 0,
                     "Mounted turbine readings missing");
