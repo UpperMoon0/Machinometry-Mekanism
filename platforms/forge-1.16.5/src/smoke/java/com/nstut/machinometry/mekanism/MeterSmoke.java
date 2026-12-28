@@ -4,10 +4,15 @@ import com.nstut.machinometry.api.ProbeBlockEntity;
 import mekanism.api.Action;
 import mekanism.api.inventory.AutomationType;
 import mekanism.api.chemical.gas.GasStack;
+import mekanism.common.command.builders.Builders;
+import mekanism.common.config.MekanismConfig;
+import mekanism.common.content.sps.SPSMultiblockData;
 import mekanism.common.inventory.slot.FactoryInputInventorySlot;
 import mekanism.common.registries.MekanismGases;
 import mekanism.common.tile.TileEntityChemicalTank;
 import mekanism.common.tile.factory.TileEntityFactory;
+import mekanism.common.tile.multiblock.TileEntitySPSCasing;
+import mekanism.common.tile.multiblock.TileEntitySPSPort;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -35,6 +40,60 @@ public final class MeterSmoke {
         level.setBlockAndUpdate(pos, ForgeRegistries.BLOCKS.getValue(new ResourceLocation(block)).defaultBlockState());
     }
 
+    private static final class SpsShell extends Builders.SPSBuilder {
+        private long consumed;
+        private long produced;
+
+        void observe(ServerWorld level, BlockPos origin, int tick) {
+            BlockPos port = origin.offset(3, 3, 6);
+            BlockPos face = origin.offset(3, 3, 0);
+            if (tick == 1) {
+                build(level, origin);
+                place(level, port, "mekanism:sps_port");
+                place(level, port.north(), "mekanism:supercharged_coil");
+                // Mekanism's builder uses structural glass in the middle of the wall.
+                for (int y = -1; y <= 1; y++) place(level, face.offset(0, y, 0), "mekanism:sps_casing");
+                place(level, face.north(), "machinometry_mekanism:sps_processing");
+                place(level, face.above().north(), "machinometry_mekanism:antimatter_rate");
+                place(level, face.below().north(), "machinometry_mekanism:antimatter_stock");
+            }
+            if (tick < 80 || (tick > 120 && tick != 170)) return;
+            ProbeBlockEntity feed = (ProbeBlockEntity) level.getBlockEntity(face.north());
+            ProbeBlockEntity rate = (ProbeBlockEntity) level.getBlockEntity(face.above().north());
+            ProbeBlockEntity stock = (ProbeBlockEntity) level.getBlockEntity(face.below().north());
+            if (tick == 170) {
+                check(!feed.reading().available() && !rate.reading().available() && !stock.reading().available(),
+                        "Broken SPS retained readings");
+                System.out.println("MACHINOMETRY_MEKANISM_1165_SPS_PASS");
+                return;
+            }
+            SPSMultiblockData data = ((TileEntitySPSCasing) level.getBlockEntity(face)).getMultiblock();
+            check(data.isFormed(), "SPS did not form");
+            check(feed.reading().available() && rate.reading().available() && stock.reading().available(),
+                    "Missing SPS reading");
+            int required = MekanismConfig.general.spsInputPerAntimatter.get();
+            if (tick == 80) {
+                TileEntitySPSPort coil = (TileEntitySPSPort) level.getBlockEntity(port);
+                check(data.inputTank.insert(new GasStack(MekanismGases.POLONIUM, required), Action.EXECUTE,
+                        AutomationType.EXTERNAL).isEmpty(), "SPS rejected polonium");
+                check(data.canSupplyCoilEnergy(coil), "SPS coil is disconnected");
+                data.supplyCoilEnergy(coil, MekanismConfig.general.spsEnergyPerInput.get().multiply(required));
+                return;
+            }
+            consumed += feed.reading().value().longValueExact();
+            produced += rate.reading().value().longValueExact();
+            if (tick == 120) {
+                check(data.inputTank.isEmpty() && data.outputTank.getStored() == 1, "Incorrect SPS yield");
+                check(consumed == required && produced == 1, "SPS recorded " + consumed + " in, " + produced + " out");
+                check(feed.reading().value().signum() == 0 && rate.reading().value().signum() == 0
+                        && stock.reading().value().longValueExact() == 1, "Idle SPS should retain only stock");
+                level.setBlockAndUpdate(port, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
+
+    private static final SpsShell SPS = new SpsShell();
+
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !Boolean.getBoolean("machinometry_mekanism.smoke") || passed) return;
         ServerWorld level = ServerLifecycleHooks.getCurrentServer().overworld();
@@ -44,7 +103,8 @@ public final class MeterSmoke {
         BlockPos miner = machine.east(5);
         if (age > 1)
             completed += Measurements.read(Dial.FACTORY_CYCLES, level.getBlockEntity(machine)).value().intValueExact();
-        if (++age == 1) {
+        SPS.observe(level, tank.offset(-7, 0, 5), ++age);
+        if (age == 1) {
             place(level, miner, "mekanism:digital_miner");
             ((mekanism.common.tile.machine.TileEntityDigitalMiner) level.getBlockEntity(miner)).onPlace();
             place(level, miner.north(2), "machinometry_mekanism:miner_remaining");
