@@ -2,7 +2,7 @@ package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.ProbeBlockEntity;
 import com.nstut.machinometry.api.Reading;
-import mekanism.common.tile.TileEntityEnergyCube;
+import mekanism.api.energy.IStrictEnergyStorage;
 import mekanism.common.transmitters.grid.GasNetwork;
 import mekanism.api.gas.GasStack;
 import mekanism.common.MekanismBlocks;
@@ -141,7 +141,7 @@ public final class MeterSmoke {
             return level.getBlockState(pos).getActualState(level, pos).getValue(NetworkMount.CLAMP);
         }
         @Override long stored(BlockPos pos) {
-            if (electrical) return java.math.BigDecimal.valueOf(((TileEntityEnergyCube) level.getTileEntity(pos)).getEnergy())
+            if (electrical) return java.math.BigDecimal.valueOf(((IStrictEnergyStorage) level.getTileEntity(pos)).getEnergy())
                     .longValueExact();
             return ((TileEntityGasTank) level.getTileEntity(pos)).gasTank.getStored();
         }
