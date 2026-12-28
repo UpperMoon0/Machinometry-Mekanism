@@ -1,6 +1,9 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.ProbeBlockEntity;
+import com.nstut.machinometry.api.Reading;
+import mekanism.common.tile.TileEntityEnergyCube;
+import mekanism.common.transmitters.grid.GasNetwork;
 import mekanism.api.gas.GasStack;
 import mekanism.common.MekanismBlocks;
 import mekanism.common.MekanismFluids;
@@ -104,6 +107,54 @@ public final class MeterSmoke {
         }
     }
 
+    private static Branches gas, power;
+
+    private static final class Branches extends BranchSmoke<BlockPos> {
+        private final WorldServer level;
+        private final BlockPos origin;
+        private final boolean electrical;
+
+        Branches(WorldServer level, BlockPos origin, boolean electrical) {
+            this.electrical = electrical;
+            this.level = level;
+            this.origin = origin;
+        }
+
+        @Override BlockPos at(int x, int y, int z) { return origin.add(x, y, z); }
+        @Override Reading reading(BlockPos pos) { return ((ProbeBlockEntity) level.getTileEntity(pos)).reading(); }
+        @Override Object network(BlockPos pos) {
+            return ((TileEntityTransmitter<?, ?, ?>) level.getTileEntity(pos)).getTransmitter().getTransmitterNetwork();
+        }
+
+        @Override void transmitter(BlockPos pos) {
+            level.setBlockState(pos, MekanismBlocks.Transmitter.getStateFromMeta(electrical ? 0 : 2));
+        }
+        @Override void receiver(BlockPos pos) {
+            level.setBlockState(pos, (electrical ? MekanismBlocks.EnergyCube : MekanismBlocks.GasTank).getDefaultState());
+        }
+        @Override void remove(BlockPos pos) { level.setBlockToAir(pos); }
+        @Override void meter(BlockPos pos) {
+            level.setBlockState(pos, ForgeRegistries.BLOCKS.getValue(
+                    new ResourceLocation(MekanismMeters.ID, electrical ? "cable_flow" : "chemical_flow")).getDefaultState());
+        }
+        @Override NetworkMount.Clamp clamp(BlockPos pos) {
+            return level.getBlockState(pos).getActualState(level, pos).getValue(NetworkMount.CLAMP);
+        }
+        @Override long stored(BlockPos pos) {
+            if (electrical) return java.math.BigDecimal.valueOf(((TileEntityEnergyCube) level.getTileEntity(pos)).getEnergy())
+                    .longValueExact();
+            return ((TileEntityGasTank) level.getTileEntity(pos)).gasTank.getStored();
+        }
+        @Override void supply(BlockPos pos, int amount) {
+            if (electrical) {
+                require(((EnergyNetwork) network(pos)).emit(amount, true) == 0, "Cable rejected input");
+            } else {
+                require(((GasNetwork) network(pos)).emit(new GasStack(MekanismFluids.Hydrogen, amount), true) == amount,
+                        "Gas network rejected input");
+            }
+        }
+    }
+
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !Boolean.getBoolean("machinometry_mekanism.smoke") || passed) return;
         WorldServer level = FMLCommonHandler.instance().getMinecraftServerInstance().getWorld(0);
@@ -112,6 +163,12 @@ public final class MeterSmoke {
         BlockPos miner = tank.east(4);
         ++age;
         machineCases(level);
+        if (age == 1) {
+            gas = new Branches(level, tank.north(9), false);
+            power = new Branches(level, tank.north(13), true);
+        }
+        gas.tick(age);
+        power.tick(age);
         if (age == 1) {
             // BlockStateMachine.MachineType.DIGITAL_MINER is machine block 1, metadata 4.
             level.setBlockState(miner, MekanismBlocks.MachineBlock.getStateFromMeta(4));

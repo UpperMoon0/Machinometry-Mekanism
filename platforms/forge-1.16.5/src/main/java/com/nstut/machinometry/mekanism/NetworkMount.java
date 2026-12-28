@@ -22,7 +22,7 @@ final class NetworkMount extends ProbeBlock {
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 
-    private static final EnumProperty<Clamp> CLAMP = EnumProperty.create("clamp", Clamp.class);
+    static final EnumProperty<Clamp> CLAMP = EnumProperty.create("clamp", Clamp.class);
     private static final Direction[] SIDES = Direction.values();
     private final boolean tube;
 

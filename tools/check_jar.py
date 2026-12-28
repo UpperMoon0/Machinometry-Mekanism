@@ -27,7 +27,7 @@ def verify(addon, upstream):
         assert mod["license"] == "MIT"
         dependencies = {d["modId"]: d for d in mod["dependencies"]["machinometry_mekanism"]}
         names = jar.namelist()
-        assert not any(name.endswith(("ChemicalTest.class", "NetworkFixtures.class", "FactoryBenchmark.class", "bench.nbt", "factory.nbt"))
+        assert not any(name.endswith(("BranchSmoke.class", "ChemicalTest.class", "NetworkFixtures.class", "FactoryBenchmark.class", "bench.nbt", "factory.nbt"))
                        for name in names), "Test fixture in release"
         assert not any(name.startswith(("mekanism/", "com/nstut/machinometry/api/")) for name in names)
         root = "assets/machinometry_mekanism/"

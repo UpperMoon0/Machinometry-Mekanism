@@ -1,6 +1,12 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.ProbeBlockEntity;
+import com.nstut.machinometry.api.Reading;
+import mekanism.common.tile.TileEntityEnergyCube;
+import mekanism.common.tile.transmitter.TileEntityTransmitter;
+import mekanism.common.content.network.EnergyNetwork;
+import mekanism.api.math.FloatingLong;
+import mekanism.common.content.network.BoxedChemicalNetwork;
 import mekanism.api.Action;
 import mekanism.api.inventory.AutomationType;
 import mekanism.api.chemical.gas.GasStack;
@@ -151,6 +157,54 @@ public final class MeterSmoke {
     private static final FusionShell FUSION = new FusionShell();
     private static final SpsShell SPS = new SpsShell();
 
+    private static Branches gas, power;
+
+    private static final class Branches extends BranchSmoke<BlockPos> {
+        private final ServerWorld level;
+        private final BlockPos origin;
+        private final boolean electrical;
+
+        Branches(ServerWorld level, BlockPos origin, boolean electrical) {
+            this.electrical = electrical;
+            this.level = level;
+            this.origin = origin;
+        }
+
+        @Override BlockPos at(int x, int y, int z) { return origin.offset(x, y, z); }
+        @Override Reading reading(BlockPos pos) { return ((ProbeBlockEntity) level.getBlockEntity(pos)).reading(); }
+        @Override Object network(BlockPos pos) {
+            return ((TileEntityTransmitter) level.getBlockEntity(pos)).getTransmitter().getTransmitterNetwork();
+        }
+
+        @Override void transmitter(BlockPos pos) {
+            place(level, pos, electrical ? "mekanism:basic_universal_cable" : "mekanism:basic_pressurized_tube");
+        }
+        @Override void receiver(BlockPos pos) {
+            place(level, pos, electrical ? "mekanism:basic_energy_cube" : "mekanism:basic_chemical_tank");
+        }
+        @Override void remove(BlockPos pos) { level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()); }
+        @Override void meter(BlockPos pos) {
+            place(level, pos, electrical ? "machinometry_mekanism:cable_flow" : "machinometry_mekanism:chemical_flow");
+        }
+        @Override NetworkMount.Clamp clamp(BlockPos pos) { return level.getBlockState(pos).getValue(NetworkMount.CLAMP); }
+        @Override long stored(BlockPos pos) {
+            if (electrical) {
+                TileEntityEnergyCube cube = (TileEntityEnergyCube) level.getBlockEntity(pos);
+                return new java.math.BigDecimal(cube.getEnergyContainer().getEnergy().toString()).longValueExact();
+            }
+            return ((TileEntityChemicalTank) level.getBlockEntity(pos)).getGasTank().getStored();
+        }
+        @Override void supply(BlockPos pos, int amount) {
+            if (electrical) {
+                require(((EnergyNetwork) network(pos)).energyContainer.insert(FloatingLong.create(amount),
+                        Action.EXECUTE, AutomationType.INTERNAL).isZero(), "Cable rejected input");
+            } else {
+                require(((BoxedChemicalNetwork) network(pos)).getGasTank().insert(new GasStack(MekanismGases.HYDROGEN, amount),
+                        Action.EXECUTE, AutomationType.INTERNAL).isEmpty(), "Gas network rejected input");
+            }
+        }
+    }
+
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !Boolean.getBoolean("machinometry_mekanism.smoke") || passed) return;
         ServerWorld level = ServerLifecycleHooks.getCurrentServer().overworld();
@@ -162,6 +216,12 @@ public final class MeterSmoke {
             completed += Measurements.read(Dial.FACTORY_CYCLES, level.getBlockEntity(machine)).value().intValueExact();
         SPS.observe(level, tank.offset(-7, 0, 5), ++age);
         FUSION.observe(level, tank.offset(2, 0, 5), age);
+        if (age == 1) {
+            gas = new Branches(level, tank.north(9), false);
+            power = new Branches(level, tank.north(13), true);
+        }
+        gas.tick(age);
+        power.tick(age);
         if (age == 1) {
             place(level, miner, "mekanism:digital_miner");
             ((mekanism.common.tile.machine.TileEntityDigitalMiner) level.getBlockEntity(miner)).onPlace();

@@ -84,6 +84,7 @@ if __name__ == '__main__':
         marker = '1122_TANK' if args.version == '1.12.2' else '1165_TANK_FACTORY'
         text = args.world_log.read_text(errors='replace')
         require('MACHINOMETRY_MEKANISM_' + marker + '_PASS' in text, 'No successful world test')
+        require(text.count("MACHINOMETRY_MEKANISM_BRANCHES_PASS") == 2, "Missing gas or energy branch evidence")
         if args.version == '1.12.2':
             require('MACHINOMETRY_MEKANISM_1122_FACTORY_CABLE_PASS' in text, 'Missing factory and cable evidence')
         else:

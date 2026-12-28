@@ -76,6 +76,7 @@ tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer'] }.conf
 }
 if (providers.gradleProperty('smoke').isPresent()) {
     sourceSets.main.java.srcDir 'src/smoke/java'
+    sourceSets.main.java.srcDir '../../shared/src/branch/java'
     minecraft.runs.client {
         workingDirectory project.file('build/smoke')
         property 'machinometry_mekanism.smoke', 'true'

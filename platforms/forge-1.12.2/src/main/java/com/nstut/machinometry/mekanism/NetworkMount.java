@@ -21,7 +21,7 @@ final class NetworkMount extends ProbeBlock {
         @Override public String getName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 
-    private static final PropertyEnum<Clamp> CLAMP = PropertyEnum.create("clamp", Clamp.class);
+    static final PropertyEnum<Clamp> CLAMP = PropertyEnum.create("clamp", Clamp.class);
     private final boolean tube;
 
     NetworkMount(Instrument instrument, Provider provider, boolean tube, int interval) {

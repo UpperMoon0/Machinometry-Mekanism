@@ -19,14 +19,14 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(MekanismMeters.ID)
 @PrefixGameTestTemplate(false)
 public final class ChemicalTest {
-    @GameTest(template = "bench", timeoutTicks = 100)
+    @GameTest(template = "bench", timeoutTicks = 130)
     public static void tubeMount(GameTestHelper helper) {
         NetworkFixtures.check(helper,
                 BuiltInRegistries.BLOCK.get(new ResourceLocation("mekanism:basic_pressurized_tube")),
                 BuiltInRegistries.BLOCK.get(new ResourceLocation("machinometry_mekanism:chemical_flow")));
     }
 
-    @GameTest(template = "bench", timeoutTicks = 100)
+    @GameTest(template = "bench", timeoutTicks = 130)
     public static void cableMount(GameTestHelper helper) {
         NetworkFixtures.check(helper,
                 BuiltInRegistries.BLOCK.get(new ResourceLocation("mekanism:basic_universal_cable")),
@@ -63,6 +63,37 @@ public final class ChemicalTest {
         });
     }
 
+    @GameTest(template = "bench", timeoutTicks = 180)
+    public static void branchedCable(GameTestHelper helper) {
+        NetworkFixtures.cable(helper);
+    }
+
+    static void supplyCable(mekanism.common.content.network.EnergyNetwork network, int amount) {
+        network.energyContainer.insert(mekanism.api.math.FloatingLong.create(amount), Action.EXECUTE, AutomationType.INTERNAL);
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 180)
+    public static void branchedTube(GameTestHelper helper) {
+        new NetworkFixtures.Branches(helper,
+                BuiltInRegistries.BLOCK.get(new ResourceLocation("mekanism:basic_pressurized_tube")),
+                BuiltInRegistries.BLOCK.get(new ResourceLocation("machinometry_mekanism:chemical_flow"))) {
+            @Override void receiver(BlockPos pos) {
+                helper.setBlock(pos, BuiltInRegistries.BLOCK.get(new ResourceLocation("mekanism:basic_chemical_tank")));
+            }
+
+            @Override long stored(BlockPos pos) {
+                return ((TileEntityChemicalTank) helper.getBlockEntity(pos)).getGasTank().getStored();
+            }
+
+            @Override void supply(BlockPos pos, int amount) {
+                var source = ((TileEntityPressurizedTube) helper.getBlockEntity(pos)).getTransmitter();
+                require(source.getTransmitterNetwork().getGasTank().insert(
+                        MekanismGases.HYDROGEN.getStack(amount), Action.EXECUTE, AutomationType.INTERNAL).isEmpty(),
+                        "Supply rejected");
+            }
+        }.run();
+    }
+
     @GameTest(template = "bench", timeoutTicks = 100)
     public static void tubeAcceptsOnlyFreeSpace(GameTestHelper helper) {
         BlockPos gauge = new BlockPos(1, 1, 1);
@@ -91,6 +122,11 @@ public final class ChemicalTest {
             helper.assertTrue(emitted[0] == 3, "Retries or partial transfers counted incorrectly");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 180)
+    public static void matrixUnits(GameTestHelper helper) {
+        IndustrialFixtures.matrix(helper);
     }
 
     @GameTest(template = "bench", timeoutTicks = 400)

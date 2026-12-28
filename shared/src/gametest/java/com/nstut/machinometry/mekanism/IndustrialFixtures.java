@@ -2,7 +2,12 @@ package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.ProbeBlock;
 import com.nstut.machinometry.api.ProbeBlockEntity;
+import java.math.BigDecimal;
 import java.util.function.Consumer;
+import mekanism.api.Action;
+import mekanism.api.AutomationType;
+import mekanism.common.tile.multiblock.TileEntityInductionCasing;
+import mekanism.common.util.UnitDisplayUtils.EnergyUnit;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeHasBounding;
 import mekanism.common.command.builders.Builders;
@@ -44,6 +49,64 @@ final class IndustrialFixtures {
         var block = block(MekanismMeters.ID + ":" + dial.path);
         helper.setBlock(pos, block.defaultBlockState().setValue(ProbeBlock.FACING, face));
         return (ProbeBlockEntity) helper.getBlockEntity(pos);
+    }
+
+    static void matrix(GameTestHelper helper) {
+        // Two interior positions, one for the cell and one for the provider.
+        for (int x = 2; x <= 5; x++) for (int y = 2; y <= 4; y++) for (int z = 2; z <= 4; z++) {
+            String id = "induction_casing";
+            if (y == 3 && z == 3) {
+                if (x == 3) id = "basic_induction_cell";
+                if (x == 4) id = "basic_induction_provider";
+            }
+            if (y == 3 && z == 4 && (x == 3 || x == 4)) id = "induction_port";
+            helper.setBlock(new BlockPos(x, y, z), block("mekanism:" + id));
+        }
+        var face = new BlockPos(2, 3, 2);
+        var casing = (TileEntityInductionCasing) helper.getBlockEntity(face);
+        var capacity = mount(helper, face, Direction.NORTH, Dial.MATRIX_CAPACITY);
+        var input = mount(helper, face.east(), Direction.NORTH, Dial.MATRIX_INPUT);
+        var output = mount(helper, face.east(2), Direction.NORTH, Dial.MATRIX_OUTPUT);
+        var converted = mount(helper, face.east(3), Direction.NORTH, Dial.MATRIX_OUTPUT_FE);
+        BigDecimal[] totals = {BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO};
+        helper.runAfterDelay(75, () -> {
+            var matrix = casing.getMultiblock();
+            helper.assertTrue(matrix.isFormed() && matrix.getCellCount() == 1 && matrix.getProviderCount() == 1,
+                    "Induction matrix did not form");
+            matrix.getEnergyContainer().insert(matrix.getTransferCap(), Action.SIMULATE, AutomationType.INTERNAL);
+            matrix.getEnergyContainer().insert(matrix.getTransferCap(), Action.EXECUTE, AutomationType.INTERNAL);
+        });
+        helper.runAfterDelay(95, () -> {
+            var matrix = casing.getMultiblock();
+            helper.assertTrue(capacity.reading().available() && capacity.reading().value().signum() > 0
+                    && capacity.reading().value().compareTo(new BigDecimal(String.valueOf(matrix.getEnergy()))) == 0,
+                    "Stored joules differ from the charged cell");
+            matrix.getEnergyContainer().extract(matrix.getTransferCap(), Action.SIMULATE, AutomationType.INTERNAL);
+            matrix.getEnergyContainer().extract(matrix.getTransferCap(), Action.EXECUTE, AutomationType.INTERNAL);
+        });
+        for (int tick = 76; tick < 115; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                helper.assertTrue(input.reading().available() && output.reading().available()
+                        && converted.reading().available(), "Missing matrix output");
+                totals[0] = totals[0].add(input.reading().value());
+                totals[1] = totals[1].add(output.reading().value());
+                totals[2] = totals[2].add(converted.reading().value());
+            });
+        }
+        helper.runAfterDelay(115, () -> {
+            var cap = casing.getMultiblock().getTransferCap();
+            var joules = new BigDecimal(String.valueOf(cap));
+            var fe = new BigDecimal(String.valueOf(EnergyUnit.FORGE_ENERGY.convertTo(cap)));
+            helper.assertTrue(totals[0].compareTo(joules) == 0 && totals[1].compareTo(joules) == 0
+                    && totals[2].compareTo(fe) == 0 && capacity.reading().value().signum() == 0,
+                    "Expected " + joules + " J in and out, " + fe + " FE out, got " + java.util.Arrays.toString(totals));
+            helper.setBlock(face.above(), Blocks.AIR);
+        });
+        helper.runAfterDelay(150, () -> {
+            helper.assertTrue(!capacity.reading().available() && !input.reading().available()
+                    && !output.reading().available() && !converted.reading().available(), "Broken matrix retained readings");
+            helper.succeed();
+        });
     }
 
     static void smelt(GameTestHelper helper) {
