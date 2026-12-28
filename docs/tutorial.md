@@ -16,15 +16,15 @@ Bring a public tank, a matching gauge and a redstone lamp. A creative tank has n
 | 1.16.5 and 1.20.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge or Gas Tank Gauge |
 | 1.21.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge |
 
-1. Place the first gauge on the tank. Face the display and right-click with an empty hand. An empty, connected tank should show zero and a capacity. If the needle is hidden, check the tank’s access settings and the block immediately behind the dial.
-2. Sneak and right-click the gauge with an empty hand until the threshold reads **50%**. Place the lamp beside it.
+1. Place the first gauge on the tank. An empty, connected tank should show the needle at zero. If the needle is hidden, check the tank’s access settings and the block immediately behind the dial.
+2. Right-click the gauge with an empty hand to open settings. Set the threshold to **50%** and select **Apply** if shown. Place the lamp beside it.
 3. Feed hydrogen into the tank. The lamp should turn on at half capacity. Drain some hydrogen and watch it turn off.
 
 For a tank that holds 64,000 mB, the lamp comes on at 32,000 mB. A comparator reading the same dial gives **7** at exactly half and **15** at full capacity. The alarm uses the exact fraction before the comparator rounds down.
 
 With Machinometry: Create and Create 6 on Minecraft 1.20.1 or 1.21.1, you can show a reading from any Machinometry instrument on a Display Board.
 
-1. Mount the gauge on its machine and check the reading with an empty hand.
+1. Mount the gauge on its machine and check that the needle is visible.
 2. Assemble a Display Board and drive it with a spinning cogwheel.
 3. Hold a Display Link and right-click the board to select the destination.
 4. Without sneaking, place the link on a free face of the gauge. Open the link, choose **Instrument Reading**, select a row and confirm.
@@ -44,7 +44,7 @@ Run a smelting factory with cobblestone in two lanes and room for the stone. Mou
 
 On 1.12.2, look for **Factory Lane Gauge** and **Factory Cycle Meter**.
 
-A factory can draw power for many ticks before a cycle finishes. Right-click the cycles meter and check the recent maximum in brackets to catch a short pulse. If cable flow stays high while the factory draws nothing, check its inputs, output space and redstone mode. Other machines on that cable can account for the flow.
+A factory can draw power for many ticks before a cycle finishes. To catch a short pulse, open the cycles meter settings with an empty hand, select latch mode and set the alarm to trigger above zero. If cable flow stays high while the factory draws nothing, check its inputs, output space and redstone mode. Other machines on that cable can account for the flow.
 
 ## 3. Compare fuel mixing and burn
 

@@ -2,7 +2,7 @@
 
 Follow your factory from pressurized tubes to the Supercritical Phase Shifter with mountable gauges and animated needles. Watch cable deliveries, compare Induction Matrix input with output and monitor a public QIO frequency. Set a redstone warning on reactor damage or use a comparator to track a waste tank.
 
-Place the instrument against its target and use it for an exact reading and recent average. Sneak and use it to adjust the alarm.
+Place the instrument against its target. Right-click with an empty hand to open settings and adjust the alarm.
 
 Requires [Machinometry](https://github.com/UpperMoon0/Machinometry) and [Mekanism](https://www.curseforge.com/minecraft/mc-mods/mekanism) on the server and client. Add Mekanism Generators to monitor reactors, generators and turbines.
 

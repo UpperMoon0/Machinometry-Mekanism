@@ -1,7 +1,7 @@
 {
   "tooltip.machinometry_mekanism.missing": "Requires Mekanism Generators",
   "tooltip.machinometry_mekanism.unit": "Display unit: %s",
-  "tooltip.machinometry_mekanism.alarm": "Sneak and use to change the alarm threshold.",
+  "tooltip.machinometry_mekanism.alarm": "Right-click with an empty hand to open alarm settings.",
   "tooltip.machinometry_mekanism.chemical_flow.mount": "Mount on a Pressurized Tube.",
   "tooltip.machinometry_mekanism.chemical_flow.description": "Counts accepted emissions across the entire tube network in mB/t.",
   "block.machinometry_mekanism.chemical_flow": "Chemical Tube Flow Meter",
