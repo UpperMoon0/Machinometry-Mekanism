@@ -41,7 +41,7 @@ jar {
     manifest { attributes 'FMLCorePlugin': 'com.nstut.machinometry.mekanism.core.LoadingPlugin', 'FMLCorePluginContainsFMLMod': 'true' }
 }
 def dials = fileTree('src/main/resources/assets/machinometry_mekanism/recipes').files.collect { it.name - '.json' }
-def workshop = ['assets/machinometry_mekanism/textures/**']
+def workshop = ['assets/machinometry_mekanism/textures/**', 'assets/machinometry_mekanism/logo.png']
 dials.each { meter ->
     workshop.add("assets/machinometry_mekanism/models/item/${meter}.json".toString())
     workshop.add("assets/machinometry_mekanism/models/block/${meter}.json".toString())
