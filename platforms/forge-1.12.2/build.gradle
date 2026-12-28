@@ -107,3 +107,4 @@ tasks.withType(JavaExec).matching { it.name in ["runClient", "runServer"] }.conf
 dependencies { testImplementation 'junit:junit:4.13.2' }
 
 jar { exclude '**/*Smoke*' }
+compileJava { source file('../../shared/src/main/java/com/nstut/machinometry/mekanism/HousingModels.java') }

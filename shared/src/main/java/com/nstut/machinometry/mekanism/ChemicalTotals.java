@@ -19,7 +19,7 @@ public final class ChemicalTotals {
             if (completed == null) completed = new long[20];
             samples = cursor = 0;
             sum = BigInteger.ZERO;
-            rate = Reading.unavailable();
+            rate = Reading.warmingUp();
         } else {
             long expired = samples == completed.length ? completed[cursor] : 0;
             completed[cursor] = produced;

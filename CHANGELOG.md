@@ -2,6 +2,7 @@
 
 ## 0.0.1 — Unreleased
 
+- Added housing-specific collision shapes, measurement scope for computer readings and support for rotating alarm outputs when pasting with the Gauge Configurator.
 - Added split collars for tubes and cables. Renamed network meters to clarify that all branches share a reading. Existing blocks and settings keep their IDs.
 - Distinguished electrical output from kinetic output and redesigned six instrument housings.
 
