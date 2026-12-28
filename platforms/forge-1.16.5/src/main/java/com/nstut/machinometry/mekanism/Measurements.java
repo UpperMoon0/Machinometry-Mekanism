@@ -136,7 +136,9 @@ final class Measurements {
                 case MATRIX_CAPACITY: return of(matrix.getEnergy(), matrix.getStorageCap());
                 case MATRIX_INPUT: return of(matrix.getLastInput(), matrix.getTransferCap());
                 case MATRIX_OUTPUT: return of(matrix.getLastOutput(), matrix.getTransferCap());
-                case MATRIX_OUTPUT_FE: return of(EnergyType.FORGE.convertToAsFloatingLong(matrix.getLastOutput()),
+                case MATRIX_OUTPUT_FE:
+                    if (mekanism.common.config.MekanismConfig.general.blacklistForge.get()) return unavailable();
+                    return of(EnergyType.FORGE.convertToAsFloatingLong(matrix.getLastOutput()),
                         EnergyType.FORGE.convertToAsFloatingLong(matrix.getTransferCap()));
                 default: return unavailable();
             }

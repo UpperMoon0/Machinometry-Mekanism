@@ -86,6 +86,7 @@ final class Measurements {
                 case MATRIX_CAPACITY: return of(matrix.getEnergy(), matrix.getMaxEnergy());
                 case MATRIX_INPUT: return of(matrix.getLastInput(), matrix.getTransferCap());
                 case MATRIX_OUTPUT_FE:
+                    if (mekanism.common.config.MekanismConfig.current().general.blacklistForge.val()) return unavailable();
                     return MatrixConversion.toForge(matrix.getLastOutput(), matrix.getTransferCap(),
                             mekanism.common.config.MekanismConfig.current().general.TO_FORGE.val());
                 case MATRIX_OUTPUT: return of(matrix.getLastOutput(), matrix.getTransferCap());
