@@ -29,7 +29,7 @@ Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2
 
 Hover over any meter or gauge. Hold **Left Shift** for the mounting point, unit and alarm control. Hold **Shift + N** to see what the reading means. The prompts follow your Mekanism key bindings, even if you change them. On Minecraft 1.12.2 use **Sneak** for details and **Sneak + Mode Switch** for the description (normally **Shift + M**).
 
-Hover over the instrument and hold **W** for a Ponder placement lesson or **G** for a GuideME page with its recipe. Both viewers are optional. A coloured block in the lesson marks the connection point. Use the machine named in the lesson in your world. Check the [guide availability table](https://github.com/UpperMoon0/Machinometry#in-game-help) for your loader.
+Hover over the instrument and hold **W** for a Ponder placement lesson or **G** for a GuideME page with its recipe. Both viewers are optional. The dial reads the attached machine or network without moving resources. Check the [guide availability table](https://github.com/UpperMoon0/Machinometry#in-game-help) for your loader.
 
 ![GuideME shows placement and the crafting recipe for the Chemical Tank Gauge](docs/workshop-guide.png)
 
@@ -52,3 +52,9 @@ On a fusion reactor, compare the Fusion Injection Setting with Chemical Producti
 - **Unexpected feedback** — A direct redstone alarm can affect an adjacent machine configured for redstone control. Disable the alarm or change the machine's control mode.
 
 Distributed under the [MIT license](LICENSE).
+
+![Induction Matrix with a Matrix Output FE Meter on its front casing](docs/workshop-lesson.png)
+
+## Computers
+
+Read these instruments from Lua with the optional [Machinometry computer interface](https://github.com/UpperMoon0/Machinometry/blob/feat/integration-api/docs/computers.md). The computer reads the same server sample as the dial.

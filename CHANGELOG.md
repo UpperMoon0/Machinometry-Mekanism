@@ -2,6 +2,8 @@
 
 ## 0.0.1 — Unreleased
 
+- Ponder builds seven multiblock assemblies layer by layer and shows connected chemical tubes and energy cables.
+- Added read-only Lua access through the optional Machinometry computer interface.
 - Replaced cropped mechanism symbols with full-size markings on the mounting plates. Added optional Ponder placement lessons and GuideME recipe pages on compatible versions.
 - Added inventory help for every instrument using Mekanism’s own details and description keys.
 
