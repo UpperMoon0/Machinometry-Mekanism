@@ -33,6 +33,7 @@ public final class MeterSmoke {
         BlockPos receiver = cable.east();
         BlockPos generator = tank.north(5);
         boolean generators = net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators");
+        if (generators) GeneratorSmoke.tick(level, tank, age);
         if (age == 1) {
             if (generators) {
                 level.setBlockState(generator, ForgeRegistries.BLOCKS.getValue(
