@@ -103,7 +103,7 @@ final class Measurements {
             return tower.structured ? of(tower.lastGain) : unavailable();
         }
         switch (dial) {
-            case GENERATOR_OUTPUT: case FUSION_PLASMA: case FUSION_INJECTION:
+            case GENERATOR_OUTPUT: case FUSION_PLASMA: case FUSION_INJECTION: case CHEMICAL_PRODUCTION: case CHEMICAL_CONSUMPTION:
             case TURBINE_ROTATION: case TURBINE_PRODUCTION:
                 if (net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators"))
                     return Generators.read(dial, tile);

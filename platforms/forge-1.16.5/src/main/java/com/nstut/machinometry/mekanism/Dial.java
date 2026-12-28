@@ -42,7 +42,9 @@ enum Dial {
     FACTORY_POWER("J/t", 10000),
     MACHINE_ACTIVITY("on", 1),
     QIO_STORAGE("items", 1000000),
-    QIO_TYPES("types", 1000);
+    QIO_TYPES("types", 1000),
+    CHEMICAL_PRODUCTION("mB/t", 100),
+    CHEMICAL_CONSUMPTION("mB/t", 100);
 
     final String path = name().toLowerCase(Locale.ROOT);
     final String unit;

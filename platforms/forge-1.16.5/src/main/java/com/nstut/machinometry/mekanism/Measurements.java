@@ -21,6 +21,13 @@ import mekanism.common.tile.TileEntityBoundingBlock;
 import mekanism.common.tile.machine.TileEntityDigitalMiner;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.factory.TileEntityFactory;
+import mekanism.common.tile.machine.TileEntityAntiprotonicNucleosynthesizer;
+import mekanism.common.tile.machine.TileEntityChemicalInfuser;
+import mekanism.common.tile.machine.TileEntityChemicalWasher;
+import mekanism.common.tile.machine.TileEntityElectrolyticSeparator;
+import mekanism.common.tile.machine.TileEntityIsotopicCentrifuge;
+import mekanism.common.tile.machine.TileEntityPigmentMixer;
+import mekanism.common.tile.machine.TileEntityRotaryCondensentrator;
 import mekanism.common.tile.transmitter.*;
 import mekanism.common.util.SecurityUtils;
 import net.minecraft.tileentity.TileEntity;
@@ -65,6 +72,15 @@ final class Measurements {
         if (!(target instanceof TileEntityMekanism)) return unavailable();
         TileEntityMekanism tile = (TileEntityMekanism) target;
         if (SecurityUtils.getSecurity(tile, Dist.DEDICATED_SERVER) != SecurityMode.PUBLIC) return unavailable();
+        if (dial == Dial.FACTORY_POWER) {
+            if (tile instanceof TileEntityAntiprotonicNucleosynthesizer) return of(((TileEntityAntiprotonicNucleosynthesizer) tile).getEnergyUsed());
+            if (tile instanceof TileEntityChemicalInfuser) return of(((TileEntityChemicalInfuser) tile).getEnergyUsed());
+            if (tile instanceof TileEntityChemicalWasher) return of(((TileEntityChemicalWasher) tile).getEnergyUsed());
+            if (tile instanceof TileEntityElectrolyticSeparator) return of(((TileEntityElectrolyticSeparator) tile).getEnergyUsed());
+            if (tile instanceof TileEntityIsotopicCentrifuge) return of(((TileEntityIsotopicCentrifuge) tile).getEnergyUsed());
+            if (tile instanceof TileEntityPigmentMixer) return of(((TileEntityPigmentMixer) tile).getEnergyUsed());
+            if (tile instanceof TileEntityRotaryCondensentrator) return of(((TileEntityRotaryCondensentrator) tile).getEnergyUsed());
+        }
         if (dial == Dial.MACHINE_ACTIVITY && tile.isActivatable()) return of(tile.getActive() ? 1 : 0);
         if (dial == Dial.GENERATOR_OUTPUT && MekanismMeters.generators) return Generators.output(tile);
         if (tile instanceof IMultiblock<?>) {
@@ -135,10 +151,10 @@ final class Measurements {
         if (data instanceof SPSMultiblockData) {
             SPSMultiblockData sps = (SPSMultiblockData) data;
             if (dial == Dial.ANTIMATTER_STOCK) return of(sps.outputTank.getStored(), sps.outputTank.getCapacity());
-            if (!(sps instanceof SpsTotals.Source)) return unavailable();
-            SpsTotals totals = ((SpsTotals.Source) sps).machinometry$totals();
-            if (dial == Dial.SPS_PROCESSING) return of(totals.consumed());
-            if (dial == Dial.ANTIMATTER_RATE) return of(totals.produced());
+            if (!(sps instanceof ChemicalTotals.Source)) return unavailable();
+            ChemicalTotals totals = ((ChemicalTotals.Source) sps).machinometry$totals();
+            if (dial == Dial.SPS_PROCESSING || dial == Dial.CHEMICAL_CONSUMPTION) return of(totals.consumed());
+            if (dial == Dial.ANTIMATTER_RATE || dial == Dial.CHEMICAL_PRODUCTION) return of(totals.produced());
         }
         return MekanismMeters.generators ? Generators.formed(dial, data) : unavailable();
     }

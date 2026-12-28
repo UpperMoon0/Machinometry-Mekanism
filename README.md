@@ -21,7 +21,7 @@ This project is in development. The table lists the candidate builds and matchin
 
 Install matching builds of [Machinometry](https://github.com/UpperMoon0/Machinometry), [Mekanism](https://modrinth.com/mod/mekanism) and this addon on both server and client. For reactors, turbines and generators, include the matching Mekanism Generators module. The other Machinometry addons are independent.
 
-Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2) has 22 instruments for gas, infusion, factory operations, activity, cables, matrices, miners, boilers, evaporation, heat generators, fusion and turbines. [Forge 1.16.5](platforms/forge-1.16.5) has 37, including separate chemical types, reactor instruments and public QIO storage. The [instrument guide](docs/instruments.md) lists the differences.
+Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2) has 24 instruments for gas, infusion, factory operations, activity, cables, matrices, miners, boilers, evaporation, generators, fusion and turbines. [Forge 1.16.5](platforms/forge-1.16.5) has 39, including separate chemical types, reactor instruments and public QIO storage. The [instrument guide](docs/instruments.md) lists the differences.
 
 ## First reading
 
@@ -31,6 +31,8 @@ Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2
 4. Connect a comparator for a signal from 0 to 15. The direct redstone signal activates at the threshold, which starts at 100%.
 
 On a matrix, put an input meter on one port and an output meter on another. Simultaneous charging and discharge can produce a steady stored amount while both meters show activity.
+
+On a fusion reactor, compare the Fusion Injection Setting with Chemical Production and Chemical Consumption. If the limit is 8 mB/t and only 2 mB of tritium is available, the reactor can mix at most 4 mB of D-T fuel that tick. Extra premixed fuel can raise consumption above 4 mB. For delivery through tubes, use Chemical Tube Flow.
 
 ## Troubleshooting
 

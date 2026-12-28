@@ -1,7 +1,7 @@
 package com.nstut.machinometry.mekanism;
 
-/** The engine calls process at most once per tick, producing one stack at most. */
-public final class SpsTotals {
+/** SPS and fusion each perform at most one synthesis and one consumption per tick. */
+public final class ChemicalTotals {
     private long consumed;
     private long produced;
 
@@ -21,6 +21,6 @@ public final class SpsTotals {
     public long produced() { return produced; }
 
     public interface Source {
-        SpsTotals machinometry$totals();
+        ChemicalTotals machinometry$totals();
     }
 }

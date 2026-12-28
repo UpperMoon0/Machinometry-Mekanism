@@ -7,6 +7,10 @@ import mekanism.api.chemical.gas.GasStack;
 import mekanism.common.command.builders.Builders;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.sps.SPSMultiblockData;
+import mekanism.generators.common.registries.GeneratorsBuilders;
+import mekanism.generators.common.registries.GeneratorsGases;
+import mekanism.generators.common.content.fusion.FusionReactorMultiblockData;
+import mekanism.generators.common.tile.fusion.TileEntityFusionReactorController;
 import mekanism.common.inventory.slot.FactoryInputInventorySlot;
 import mekanism.common.registries.MekanismGases;
 import mekanism.common.tile.TileEntityChemicalTank;
@@ -92,6 +96,47 @@ public final class MeterSmoke {
         }
     }
 
+    private static final class FusionShell extends GeneratorsBuilders.FusionReactorBuilder {
+        private long produced;
+        private long consumed;
+
+        void observe(ServerWorld level, BlockPos start, int tick) {
+            BlockPos face = start.offset(2, 2, 0);
+            if (tick == 1) {
+                build(level, start);
+                place(level, face.north(), "machinometry_mekanism:chemical_production");
+                place(level, face.above().north(), "machinometry_mekanism:chemical_consumption");
+            }
+            if (tick < 80 || tick > 100) return;
+            TileEntityFusionReactorController controller = (TileEntityFusionReactorController)
+                    level.getBlockEntity(start.offset(2, 4, 2));
+            FusionReactorMultiblockData data = controller.getMultiblock();
+            check(data.isFormed(), "Fusion reactor did not form");
+            if (tick == 80) {
+                data.setInjectionRate(8);
+                data.deuteriumTank.setStack(GeneratorsGases.DEUTERIUM.getStack(5));
+                data.tritiumTank.setStack(GeneratorsGases.TRITIUM.getStack(2));
+                data.fuelTank.setStack(GeneratorsGases.FUSION_FUEL.getStack(3));
+                data.setPlasmaTemp(200_000_000);
+                data.setLastPlasmaTemp(200_000_000);
+                data.setBurning(true);
+            }
+            ProbeBlockEntity feed = (ProbeBlockEntity) level.getBlockEntity(face.north());
+            ProbeBlockEntity burn = (ProbeBlockEntity) level.getBlockEntity(face.above().north());
+            check(feed.reading().available() && burn.reading().available(), "Missing D-T meters");
+            produced += feed.reading().value().longValueExact();
+            consumed += burn.reading().value().longValueExact();
+            if (tick == 100) {
+                check(produced == 4 && consumed == 7 && data.deuteriumTank.getStored() == 3
+                        && data.tritiumTank.isEmpty() && data.fuelTank.isEmpty(), "Wrong fusion mass balance");
+                check(feed.reading().value().signum() == 0 && burn.reading().value().signum() == 0,
+                        "Starved fusion reactor retained a stale rate");
+                System.out.println("MACHINOMETRY_MEKANISM_1165_FUSION_PASS");
+            }
+        }
+    }
+
+    private static final FusionShell FUSION = new FusionShell();
     private static final SpsShell SPS = new SpsShell();
 
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
@@ -104,6 +149,7 @@ public final class MeterSmoke {
         if (age > 1)
             completed += Measurements.read(Dial.FACTORY_CYCLES, level.getBlockEntity(machine)).value().intValueExact();
         SPS.observe(level, tank.offset(-7, 0, 5), ++age);
+        FUSION.observe(level, tank.offset(2, 0, 5), age);
         if (age == 1) {
             place(level, miner, "mekanism:digital_miner");
             ((mekanism.common.tile.machine.TileEntityDigitalMiner) level.getBlockEntity(miner)).onPlace();

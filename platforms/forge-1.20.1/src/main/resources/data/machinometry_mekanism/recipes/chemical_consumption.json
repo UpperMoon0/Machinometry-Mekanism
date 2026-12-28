@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "ACS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "mekanism:ingot_osmium"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "S": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "mekanism:elite_control_circuit"
+    },
+    "A": {
+      "item": "mekanism:alloy_atomic"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "item": "machinometry_mekanism:chemical_consumption",
+    "count": 1
+  }
+}

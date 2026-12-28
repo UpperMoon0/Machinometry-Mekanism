@@ -1,5 +1,5 @@
 tile.machinometry_mekanism.gas_tank.name=Gas Tank Gauge
-tile.machinometry_mekanism.chemical_flow.name=Chemical Flow Meter
+tile.machinometry_mekanism.chemical_flow.name=Chemical Tube Flow Meter
 tile.machinometry_mekanism.infusion_tank.name=Infusion Tank Gauge
 tile.machinometry_mekanism.factory_power.name=Factory Power Meter
 tile.machinometry_mekanism.machine_activity.name=Machine Activity Gauge
@@ -20,3 +20,5 @@ tile.machinometry_mekanism.fusion_plasma.name=Fusion Plasma Temperature Gauge
 tile.machinometry_mekanism.fusion_injection.name=Fusion Injection Setting
 tile.machinometry_mekanism.turbine_rotation.name=Turbine Rotation Gauge
 tile.machinometry_mekanism.turbine_production.name=Estimated Turbine Production Meter
+tile.machinometry_mekanism.chemical_production.name=Chemical Production Meter
+tile.machinometry_mekanism.chemical_consumption.name=Chemical Consumption Meter

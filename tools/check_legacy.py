@@ -12,7 +12,7 @@ def require(condition, message):
 
 def check(path, version):
     old = version == '1.12.2'
-    expected = 22 if old else 37
+    expected = 24 if old else 39
     assets = 'assets/machinometry_mekanism/'
     recipes = assets + 'recipes/' if old else 'data/machinometry_mekanism/recipes/'
     with ZipFile(path) as jar:
@@ -37,12 +37,16 @@ def check(path, version):
         if not old:
             config = 'machinometry_mekanism.mixins.json'
             require('MixinConfigs: ' + config in jar.read('META-INF/MANIFEST.MF').decode(), 'Missing SPS hook manifest')
-            require(json.loads(jar.read(config))['mixins'] == ['SpsTransfer'], 'Missing SPS transfer hook')
+            require(json.loads(jar.read(config))['mixins'] == ['SpsTransfer', 'FusionTransfer', 'GeneratorTransfer'], 'Missing SPS transfer hook')
             require('com/nstut/machinometry/mekanism/mixin/SpsTransfer.class' in entries, 'Missing SPS hook class')
-            require('com/nstut/machinometry/mekanism/SpsTotals.class' in entries, 'Missing SPS ledger')
+            require('com/nstut/machinometry/mekanism/ChemicalTotals.class' in entries, 'Missing SPS ledger')
             require(meters == keys('data/machinometry_mekanism/loot_tables/blocks/'), 'Loot tables differ')
+        signatures = set()
         for meter in sorted(meters):
             recipe = json.loads(jar.read(recipes + meter + '.json'))
+            signature = json.dumps([recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
+            require(signature not in signatures, f'Duplicate recipe for {meter}')
+            signatures.add(signature)
             require(recipe['result']['item'] == 'machinometry_mekanism:' + meter, f'Wrong output for {meter}')
             require(assets + 'models/item/' + meter + '.json' in entries, f'Missing item model for {meter}')
             states = json.loads(jar.read(assets + 'blockstates/' + meter + '.json'))['variants']
@@ -69,5 +73,8 @@ if __name__ == '__main__':
         require('MACHINOMETRY_MEKANISM_' + marker + '_PASS' in text, 'No successful world test')
         if args.version == '1.12.2':
             require('MACHINOMETRY_MEKANISM_1122_FACTORY_CABLE_PASS' in text, 'Missing factory and cable evidence')
+        else:
+            require('MACHINOMETRY_MEKANISM_1165_SPS_PASS' in text, 'Missing SPS evidence')
+            require('MACHINOMETRY_MEKANISM_1165_FUSION_PASS' in text, 'Missing fusion evidence')
         require('BUILD SUCCESSFUL' in text and 'BUILD FAILED' not in text, 'Launch did not complete cleanly')
         print('Integrated-world test passed')

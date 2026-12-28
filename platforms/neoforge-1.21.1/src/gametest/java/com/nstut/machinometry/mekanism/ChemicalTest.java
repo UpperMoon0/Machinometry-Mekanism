@@ -100,6 +100,21 @@ public final class ChemicalTest {
     }
 
     @GameTest(template = "bench", timeoutTicks = 200)
+    public static void bioGeneration(GameTestHelper helper) {
+        IndustrialFixtures.bio(helper, tile -> tile.bioFuelTank.setStack(
+                mekanism.generators.common.registries.GeneratorsFluids.BIOETHANOL.asStack(60)));
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 200)
+    public static void fusionFuelAccounting(GameTestHelper helper) {
+        IndustrialFixtures.fusion(helper, data -> {
+            data.deuteriumTank.setStack(mekanism.generators.common.registries.GeneratorsChemicals.DEUTERIUM.asStack(5));
+            data.tritiumTank.setStack(mekanism.generators.common.registries.GeneratorsChemicals.TRITIUM.asStack(2));
+            data.fuelTank.setStack(mekanism.generators.common.registries.GeneratorsChemicals.FUSION_FUEL.asStack(3));
+        });
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 200)
     public static void fissionLifecycle(GameTestHelper helper) {
         IndustrialFixtures.reactor(helper, data -> data.fuelTank.setStack(MekanismChemicals.FISSILE_FUEL.asStack(20)));
     }

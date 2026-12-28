@@ -27,7 +27,9 @@ enum Dial {
     BOILER_RATE("mB/t", 100000),
     EVAPORATION_RATE("~op/t", 10),
     FACTORY_POWER("J/t", 10000),
-    MACHINE_ACTIVITY("on", 1);
+    MACHINE_ACTIVITY("on", 1),
+    CHEMICAL_PRODUCTION("mB/t", 100),
+    CHEMICAL_CONSUMPTION("mB/t", 100);
 
     final String path = name().toLowerCase(Locale.ROOT);
     final String unit;

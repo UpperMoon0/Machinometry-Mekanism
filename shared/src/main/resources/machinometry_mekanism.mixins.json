@@ -3,5 +3,5 @@
   "minVersion": "0.8",
   "package": "com.nstut.machinometry.mekanism.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["CableTransfer", "SpsTransfer", "FactoryActivity"]
+  "mixins": ["CableTransfer", "SpsTransfer", "FusionTransfer", "GeneratorTransfer", "FactoryActivity"]
 }

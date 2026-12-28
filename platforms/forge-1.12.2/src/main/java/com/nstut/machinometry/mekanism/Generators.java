@@ -15,11 +15,18 @@ import static com.nstut.machinometry.api.Reading.*;
 /** Loaded only with the optional Mekanism Generators module. */
 final class Generators {
     static Reading read(Dial dial, TileEntity tile) {
+        if (dial == Dial.GENERATOR_OUTPUT && tile instanceof GenerationCount)
+            return of(((GenerationCount) tile).machinometry$generation());
         if (dial == Dial.GENERATOR_OUTPUT && tile instanceof TileEntityHeatGenerator)
             return of(((TileEntityHeatGenerator) tile).producingEnergy);
         if (tile instanceof TileEntityReactorBlock) {
             FusionReactor fusion = ((TileEntityReactorBlock) tile).fusionReactor;
             if (fusion == null || !fusion.isFormed()) return unavailable();
+            if (fusion instanceof FusionCounts) {
+                FusionCounts counts = (FusionCounts) fusion;
+                if (dial == Dial.CHEMICAL_PRODUCTION) return of(counts.machinometry$mixed());
+                if (dial == Dial.CHEMICAL_CONSUMPTION) return of(counts.machinometry$burned());
+            }
             if (dial == Dial.FUSION_PLASMA)
                 return of(TemperatureUnit.AMBIENT.convertToK(fusion.getPlasmaTemp(), true));
             if (dial == Dial.FUSION_INJECTION) return of(fusion.getInjectionRate(), FusionReactor.MAX_INJECTION);

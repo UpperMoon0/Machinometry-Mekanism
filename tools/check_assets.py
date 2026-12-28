@@ -17,7 +17,7 @@ def model_family(ref):
 
 
 lang = load(assets / "lang/en_us.json")
-for platform, count in (("forge-1.20.1", 37), ("neoforge-1.21.1", 33)):
+for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
     data = root / "platforms" / platform / "src/main/resources/data/machinometry_mekanism"
     neo = platform.startswith("neo")
     recipes = data / ("recipe" if neo else "recipes")

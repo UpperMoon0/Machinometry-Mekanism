@@ -1,6 +1,6 @@
 package com.nstut.machinometry.mekanism.mixin;
 
-import com.nstut.machinometry.mekanism.SpsTotals;
+import com.nstut.machinometry.mekanism.ChemicalTotals;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.chemical.ChemicalStack;
@@ -14,11 +14,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = SPSMultiblockData.class, remap = false)
-abstract class SpsTransfer implements SpsTotals.Source {
-    @Unique private final SpsTotals machinometry$totals = new SpsTotals();
+abstract class SpsTransfer implements ChemicalTotals.Source {
+    @Unique private final ChemicalTotals machinometry$totals = new ChemicalTotals();
 
     @Override
-    public SpsTotals machinometry$totals() {
+    public ChemicalTotals machinometry$totals() {
         return machinometry$totals;
     }
 

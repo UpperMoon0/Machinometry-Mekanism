@@ -34,7 +34,7 @@ class CounterTest {
     }
 
     @Test void spsUsesActualRemovalAndInsertion() {
-        var sps = new SpsTotals();
+        var sps = new ChemicalTotals();
         sps.inserted(false, 10, 0);
         assertEquals(0, sps.produced());
         sps.inserted(true, 10, 10);

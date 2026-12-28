@@ -17,6 +17,9 @@ import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
 import mekanism.common.inventory.slot.FactoryInputInventorySlot;
 import mekanism.common.tile.factory.TileEntityFactory;
+import mekanism.generators.common.tile.TileEntityBioGenerator;
+import mekanism.generators.common.content.fusion.FusionReactorMultiblockData;
+import mekanism.generators.common.tile.fusion.TileEntityFusionReactorController;
 import mekanism.generators.common.content.fission.FissionReactorMultiblockData;
 import mekanism.generators.common.tile.fission.TileEntityFissionReactorCasing;
 import net.minecraft.core.BlockPos;
@@ -75,6 +78,68 @@ final class IndustrialFixtures {
             helper.assertTrue(completed[0] == stone, "Factory counted " + completed[0] + " completed cycles");
             helper.assertTrue(lanes.reading().value().signum() == 0 && power.reading().value().signum() == 0,
                     "Idle factory retained activity");
+            helper.succeed();
+        });
+    }
+
+    static void bio(GameTestHelper helper, Consumer<TileEntityBioGenerator> fuel) {
+        var pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, block("mekanismgenerators:bio_generator"));
+        var generator = (TileEntityBioGenerator) helper.getBlockEntity(pos);
+        var output = mount(helper, pos, Direction.NORTH, Dial.GENERATOR_OUTPUT);
+        var energy = generator.getEnergyContainer();
+        fuel.accept(generator);
+        helper.runAfterDelay(12, () -> {
+            int consumed = 60 - generator.bioFuelTank.getFluidAmount();
+            helper.assertTrue(consumed > 0 && output.reading().available()
+                    && output.reading().value().multiply(java.math.BigDecimal.valueOf(consumed))
+                    .compareTo(new java.math.BigDecimal(String.valueOf(energy.getEnergy()))) == 0,
+                    "Generated energy differs from committed biofuel output");
+            energy.setEnergy(energy.getMaxEnergy());
+        });
+        helper.runAfterDelay(16, () -> {
+            helper.assertTrue(output.reading().available() && output.reading().value().signum() == 0,
+                    "Full generator still reports production");
+            helper.succeed();
+        });
+    }
+
+    static void fusion(GameTestHelper helper, Consumer<FusionReactorMultiblockData> fuel) {
+        var center = new BlockPos(2, 3, 3);
+        for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) for (int z = -2; z <= 2; z++) {
+            if (Math.max(Math.max(Math.abs(x), Math.abs(y)), Math.abs(z)) != 2
+                    || Math.abs(x) + Math.abs(y) + Math.abs(z) > 4) continue;
+            helper.setBlock(center.offset(x, y, z), block("mekanismgenerators:fusion_reactor_frame"));
+        }
+        var top = center.above(2);
+        helper.setBlock(top, block("mekanismgenerators:fusion_reactor_controller"));
+        var controller = (TileEntityFusionReactorController) helper.getBlockEntity(top);
+        var mixed = mount(helper, center.north(2), Direction.NORTH, Dial.CHEMICAL_PRODUCTION);
+        var burned = mount(helper, center.north(2).above(), Direction.NORTH, Dial.CHEMICAL_CONSUMPTION);
+        helper.runAfterDelay(65, () -> {
+            var data = controller.getMultiblock();
+            helper.assertTrue(data.isFormed(), "Fusion reactor did not form");
+            data.setInjectionRate(8);
+            fuel.accept(data);
+            data.setPlasmaTemp(200_000_000);
+            data.setLastPlasmaTemp(200_000_000);
+            data.setBurning(true);
+        });
+        long[] sum = {0, 0};
+        for (int tick = 66; tick < 75; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                helper.assertTrue(mixed.reading().available() && burned.reading().available(), "Missing fuel readings");
+                sum[0] += mixed.reading().value().longValueExact();
+                sum[1] += burned.reading().value().longValueExact();
+            });
+        }
+        helper.runAfterDelay(76, () -> {
+            var data = controller.getMultiblock();
+            helper.assertTrue(sum[0] == 4 && sum[1] == 7, "Expected 4 mixed and 7 burned, got " + sum[0] + "/" + sum[1]);
+            helper.assertTrue(data.getInjectionRate() == 8 && data.fuelTank.isEmpty() && data.tritiumTank.isEmpty()
+                    && data.deuteriumTank.getStored() == 3, "Fusion mass imbalance");
+            helper.assertTrue(mixed.reading().value().signum() == 0 && burned.reading().value().signum() == 0,
+                    "Starvation retained a stale fuel rate");
             helper.succeed();
         });
     }

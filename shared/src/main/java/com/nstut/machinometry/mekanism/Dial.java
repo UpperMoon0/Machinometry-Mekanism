@@ -45,7 +45,9 @@ enum Dial {
     MACHINE_ACTIVITY("on", 1),
     MINER_REMAINING("blocks", 10000),
     QIO_STORAGE("items", 1000000),
-    QIO_TYPES("types", 1000);
+    QIO_TYPES("types", 1000),
+    CHEMICAL_PRODUCTION("mB/t", 100),
+    CHEMICAL_CONSUMPTION("mB/t", 100);
 
     final String path = name().toLowerCase(Locale.ROOT);
     final String unit;
@@ -62,6 +64,7 @@ enum Dial {
 
     void describe(List<Component> lines) {
         String target = switch (this) {
+            case CHEMICAL_PRODUCTION, CHEMICAL_CONSUMPTION -> "conversion";
             case CHEMICAL_FLOW -> "tube";
             case CHEMICAL_TANK, GAS_TANK, INFUSION_TANK, PIGMENT_TANK, SLURRY_TANK, RADIOACTIVE_CONTENT -> "chemical";
             case CABLE_FLOW, CABLE_BUFFER -> "cable";
@@ -74,7 +77,8 @@ enum Dial {
             case BOILER_TEMPERATURE, BOILER_RATE -> "boiler";
             case EVAPORATION_RATE -> "tower";
             case SPS_PROCESSING, ANTIMATTER_RATE, ANTIMATTER_STOCK -> "sps";
-            case FACTORY_POWER, FACTORY_LANES, FACTORY_CYCLES -> "factory";
+            case FACTORY_POWER -> "draw";
+            case FACTORY_LANES, FACTORY_CYCLES -> "factory";
             case MACHINE_ACTIVITY -> "machine";
             case MINER_REMAINING -> "miner";
             case QIO_STORAGE, QIO_TYPES -> "qio";

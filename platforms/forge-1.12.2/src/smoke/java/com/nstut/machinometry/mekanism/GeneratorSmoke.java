@@ -6,6 +6,7 @@ import mekanism.api.gas.GasStack;
 import mekanism.common.MekanismBlocks;
 import mekanism.common.MekanismFluids;
 import mekanism.generators.common.FusionReactor;
+import mekanism.generators.common.tile.TileEntityBioGenerator;
 import mekanism.generators.common.GeneratorsBlocks;
 import mekanism.generators.common.GeneratorsItems;
 import mekanism.generators.common.item.ItemHohlraum;
@@ -73,17 +74,32 @@ final class GeneratorSmoke {
             world.setBlockState(center.add(x, y, z), state);
         }
         world.setBlockState(center.up(2), GeneratorsBlocks.Reactor.getStateFromMeta(0));
+        mount(world, center.north(2).west(), "chemical_production");
+        mount(world, center.north(2).east(), "chemical_consumption");
         mount(world, center.north(2), "fusion_plasma");
         mount(world, center.north(2).up(), "fusion_injection");
     }
 
     static void tick(WorldServer world, BlockPos tank, int age) {
+        BlockPos bioPos = tank.south(3).up(5);
         BlockPos wheel = tank.west(9).up(5);
         BlockPos core = tank.east(8).up(5);
         BlockPos valvePos = wheel.north(2).down();
         if (age == 1) {
             turbine(world, wheel);
             reactor(world, core);
+            world.setBlockState(bioPos, GeneratorsBlocks.Generator.getStateFromMeta(4));
+            TileEntityBioGenerator bio = (TileEntityBioGenerator) world.getTileEntity(bioPos);
+            bio.bioFuelSlot.setFluid(100);
+            bio.electricityStored = bio.maxEnergy - 1;
+            mount(world, bioPos, "generator_output");
+        } else if (age == 2) {
+            TileEntityBioGenerator bio = (TileEntityBioGenerator) world.getTileEntity(bioPos);
+            require(bio.electricityStored == bio.maxEnergy
+                    && Measurements.read(Dial.GENERATOR_OUTPUT, bio).value().intValueExact() == 1,
+                    "Bio generator missed partial acceptance");
+        } else if (age == 10) {
+            require(probe(world, bioPos).value().signum() == 0, "Full bio generator reported production");
         } else if (age == 65) {
             TileEntityTurbineCasing valve = (TileEntityTurbineCasing) world.getTileEntity(valvePos);
             require(valve.structure != null && valve.structure.blades == 2, "Unformed turbine or missing blades");
@@ -121,6 +137,8 @@ final class GeneratorSmoke {
             require(fusion.isBurning() && fusion.getInventory().get(0).isEmpty()
                     && fusion.getTritiumTank().getStored() < 500 && fusion.getDeuteriumTank().getStored() < 500,
                     "Reactor did not ignite and consume fuel");
+            require(probe(world, core.north(2).west()).value().intValueExact() == 8
+                    && probe(world, core.north(2).east()).value().intValueExact() == 8, "Wrong D-T mixing or burn");
             Reading temperature = Measurements.read(Dial.FUSION_PLASMA, control);
             require(temperature.available() && temperature.value().doubleValue() == fusion.getPlasmaTemp() + 300,
                     "Plasma Kelvin conversion mismatch");

@@ -17,6 +17,7 @@ final class Generators {
     private Generators() {}
 
     static Reading output(TileEntityMekanism tile) {
+        if (tile instanceof GeneratedPower) return ((GeneratedPower) tile).machinometry$generated();
         if (tile instanceof TileEntitySolarGenerator solar) return of(solar.getProductionRate());
         if (tile instanceof TileEntityHeatGenerator heat) return of(heat.getProductionRate());
         return unavailable();
@@ -37,6 +38,8 @@ final class Generators {
         if (data instanceof FusionReactorMultiblockData fusion) {
             return switch (dial) {
                 case FUSION_PLASMA -> of(fusion.getPlasmaTemp());
+                case CHEMICAL_PRODUCTION -> of(((ChemicalTotals.Source) fusion).machinometry$totals().produced());
+                case CHEMICAL_CONSUMPTION -> of(((ChemicalTotals.Source) fusion).machinometry$totals().consumed());
                 case FUSION_INJECTION -> of(fusion.getInjectionRate());
                 default -> unavailable();
             };

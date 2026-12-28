@@ -43,8 +43,10 @@ def recipe(dial, circuit, alloy, index, neo):
 def main():
     targets = {
         "mount": "Mount on %s (%s)", "missing": "Requires Mekanism Generators",
+        "conversion": "an SPS or fusion reactor",
         "tube": "a pressurized tube", "chemical": "a chemical tank", "cable": "a universal cable",
-        "matrix": "an induction matrix", "generator": "a heat or solar generator",
+        "matrix": "an induction matrix", "generator": "a heat, solar, bio, gas or wind generator",
+        "draw": "a factory or supported processing machine",
         "fission": "a fission reactor", "fusion": "a fusion reactor", "turbine": "an industrial turbine",
         "boiler": "a thermoelectric boiler", "tower": "a thermal evaporation plant",
         "sps": "a supercritical phase shifter", "factory": "a factory", "machine": "an activatable machine",
@@ -52,7 +54,7 @@ def main():
     }
     lang = {"tooltip."+NAMESPACE+"."+key: value for key, value in targets.items()}
     dials = re.findall(r'^    ([A-Z_]+)\("([^"]+)", (\d+)\)', next(SHARED.rglob("Dial.java")).read_text(), re.M)
-    assert len(dials) == 37
+    assert len(dials) == 39
     labels = ("FLOW TANK GAS INFUSE DYE SLURRY RAD SEND BUFFER STORE IN OUT FE GEN TEMP BURN DAMAGE "
               "LEVEL HEAT WASTE PLASMA INJECT ROTOR POWER TEMP BOIL EVAP INPUT RATE STOCK "
               "DRAW LANES CYCLE RUN LEFT ITEMS TYPES").split()
@@ -62,8 +64,10 @@ def main():
         group = max(k for k, first in enumerate((0, 7, 14, 22, 27, 30, 35)) if i >= first)
         family, color, circuit, alloy = FAMILIES[group]
         index = i - (0, 7, 14, 22, 27, 30, 35)[group]
+        if i >= 37:
+            circuit, alloy, index = "elite", "alloy_atomic", i - 37
         label = name.replace("_", " ").title().replace("Qio", "QIO").replace("Sps", "SPS").replace(" Fe", " FE")
-        label = {"turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
+        label = {"chemical_flow": "Chemical Tube Flow", "turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
         lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if "/t" in unit else " Gauge")
         write(ASSETS / "models/item" / (dial+".json"), {"parent": BLOCK+dial})
         for platform in ("forge-1.20.1", "neoforge-1.21.1"):

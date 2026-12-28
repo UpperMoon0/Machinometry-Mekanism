@@ -30,7 +30,7 @@ public class LegacyMeterTest {
     }
 
     @Test public void separatesSpsConsumptionFromAcceptedOutput() {
-        SpsTotals totals = new SpsTotals();
+        ChemicalTotals totals = new ChemicalTotals();
         totals.removed(11);
         totals.inserted(false, 2, 0);
         assertEquals(0, totals.produced());

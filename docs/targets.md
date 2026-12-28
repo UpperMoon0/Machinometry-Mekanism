@@ -4,8 +4,8 @@ The [official version history](https://modrinth.com/mod/mekanism/versions) and [
 
 | Minecraft | Upstream release | Addon status |
 | --- | --- | --- |
-| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | Legacy candidate with 22 instruments. Uses gas network emissions, infuser storage and native joules. |
-| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | Legacy candidate with 37 instruments. Uses split chemical handlers and FloatingLong. |
+| Forge 1.12.2 | [9.8.3.390](https://github.com/mekanism/Mekanism/tree/9.8.3.390) | Legacy candidate with 24 instruments. Uses gas network emissions, infuser storage and native joules. |
+| Forge 1.16.5 | [10.1.2.457](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar) | Legacy candidate with 39 instruments. Uses split chemical handlers and FloatingLong. |
 | Forge 1.20.1 | [10.4.16.80](https://github.com/mekanism/Mekanism/tree/95b03e838aa94128596db42154a1527048372999) | Candidate. Targets the split chemical API and decimal joules. |
 | NeoForge 1.21.1 | [10.7.20.86](https://github.com/mekanism/Mekanism/tree/bc6b1f0458500a696efffc1cee165329140b7038) | Candidate. Targets unified chemicals and integer joules. |
 | Fabric 1.20.1 | No official release | The [unofficial port](https://modrinth.com/mod/mekanism-for-fabric) has beta versions only. The maintainer warns about instability and duplication. The transaction-based transfer path needs a separate adapter. |
@@ -25,6 +25,8 @@ The GameTests exercise simulated insertion, partial acceptance, the full alarm a
 
 A working boiler turns 2,000 mB of water into steam. The test compares its tank with the sum of the measured production ticks. A two-blade industrial turbine must spin under steam, generate power, stop when drained and go unavailable when dismantled. A Digital Miner fixture checks access through the outer casing. The SPS fixture uses a real port and coil and supplies the configured energy and polonium for one mB of antimatter. It checks the two transfer totals separately from stored product.
 
+The fusion test forms a reactor and sets its plasma and burn state to isolate fuel accounting from laser ignition. The 8 mB/t setting is constrained by 2 mB of tritium. Verify 4 mB of fresh D-T synthesis and 7 mB of burn including 3 mB supplied premixed. Both rates must return to zero on starvation. The bio generator test checks the total joules per mB of bioethanol used and then fills its energy buffer to verify a zero reading.
+
 Regenerate recipes with `python tools/generate.py`. The foundation workshop in `tools/models` generates native-resolution housings. Run `python tools/check_assets.py` to validate them.
 
 ## Legacy tests
@@ -34,6 +36,8 @@ Use the version-specific instructions for [1.12.2](../platforms/forge-1.12.2) an
 ## Hook boundaries for 1.20.1 and 1.21.1
 
 - Both versions of EnergyNetwork keep the result of tickEmit in a private prevTransferAmount field. Public getFlowInfo returns localized, rounded text. A read-only accessor retains native precision. Tube networks expose getPrevTransferAmount directly.
+- FusionReactorMultiblockData.injectFuel synthesizes D-T fuel once per burning tick. Count its accepted insertion separately from the amount actually removed by burnFuel. These hooks exclude hohlraum contents and premixed imports from production.
+- Wind, bio and gas generators each make one executed internal energy insertion per producing tick. Observe accepted joules after the call, ignoring preflight simulations. On 9.8 the corresponding writes use a clamped setEnergy call. The legacy transformer instruments only this direct write in each generator, including solar.
 - SPSMultiblockData.tick may report fractional work without consuming a whole mB. Its private process method returns the actual input removed. The adapter records that return value and observes the single outputTank.insert call, preserving its original arguments, remainder and execution mode. The caller can immediately eject the output, which is why the storage reading cannot establish production.
 - A formed IMultiblock exposes matrix, boiler, evaporation, reactor, turbine and SPS data. No discovery scan or controller lookup through unloaded chunks is necessary. Optional Generators classes are isolated behind loader checks.
 - QIO and transmitter displays share snapshots by object identity for one tick. QIO aggregate getters are used only for public frequencies. Security checks precede access to machine data.
