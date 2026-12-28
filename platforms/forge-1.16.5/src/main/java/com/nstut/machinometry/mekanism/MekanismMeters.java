@@ -18,7 +18,7 @@ public final class MekanismMeters {
         DeferredRegister<Item> items = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
         for (Dial dial : Dial.values()) {
             net.minecraftforge.fml.RegistryObject<Block> block = blocks.register(dial.path, dial::create);
-            items.register(dial.path, () -> new BlockItem(block.get(), new Item.Properties().tab(ItemGroup.TAB_REDSTONE)));
+            items.register(dial.path, () -> new MeterItem(block.get(), dial));
         }
         blocks.register(FMLJavaModLoadingContext.get().getModEventBus());
         items.register(FMLJavaModLoadingContext.get().getModEventBus());

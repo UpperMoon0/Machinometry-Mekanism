@@ -31,6 +31,11 @@ for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
         name = recipe.stem
         full = "machinometry_mekanism:" + name
         assert "block." + full.replace(":", ".") in lang
+        tip = "tooltip.machinometry_mekanism." + name
+        scene = "machinometry.ponder.machinometry_mekanism_" + name
+        assert lang[scene + ".header"] == lang["block." + full.replace(":", ".")]
+        assert lang[scene + ".text_1"] == lang[tip + ".mount"] != ""
+        assert lang[scene + ".text_2"] == lang[tip + ".description"] != ""
         crafting = load(recipe)
         assert crafting["result"]["id" if neo else "item"] == full
         distinct.add(tuple(crafting["key"][key]["item"] for key in "".join(crafting["pattern"])))

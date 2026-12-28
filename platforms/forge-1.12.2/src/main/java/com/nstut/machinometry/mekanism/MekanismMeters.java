@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -27,7 +26,9 @@ public final class MekanismMeters {
         }
     }
     @SubscribeEvent public static void items(RegistryEvent.Register<Item> event) {
-        for (Block block : BLOCKS)
-            event.getRegistry().register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
+        for (Dial dial : Dial.values()) {
+            Block block = BLOCKS.get(dial.ordinal());
+            event.getRegistry().register(new MeterItem(block, dial).setRegistryName(block.getRegistryName()));
+        }
     }
 }

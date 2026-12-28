@@ -23,6 +23,16 @@ Install matching builds of [Machinometry](https://github.com/UpperMoon0/Machinom
 
 Earlier versions offer smaller catalogues. [Forge 1.12.2](platforms/forge-1.12.2) has 24 instruments for gas, infusion, factory operations, activity, cables, matrices, miners, boilers, evaporation, generators, fusion and turbines. [Forge 1.16.5](platforms/forge-1.16.5) has 39, including separate chemical types, reactor instruments and public QIO storage. The [instrument guide](docs/instruments.md) lists the differences.
 
+## Inventory help
+
+![Chemical Tank Gauge tooltip before and after holding Left Shift and Shift + N](docs/tooltip-keys.png)
+
+Hover over any meter or gauge. Hold **Left Shift** for the mounting point, unit and alarm control. Hold **Shift + N** to see what the reading means. The prompts follow your Mekanism key bindings, even if you change them. On Minecraft 1.12.2 use **Sneak** for details and **Sneak + Mode Switch** for the description (normally **Shift + M**).
+
+Hover over the instrument and hold **W** for a Ponder placement lesson or **G** for a GuideME page with its recipe. Both viewers are optional. A coloured block in the lesson marks the connection point. Use the machine named in the lesson in your world. Check the [guide availability table](https://github.com/UpperMoon0/Machinometry#in-game-help) for your loader.
+
+![GuideME shows placement and the crafting recipe for the Chemical Tank Gauge](docs/workshop-guide.png)
+
 ## First reading
 
 1. Craft a Chemical Tank Gauge or, on 1.12.2, a Gas Tank Gauge. The recipe book or a recipe viewer shows the arrangement.

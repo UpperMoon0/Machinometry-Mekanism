@@ -41,8 +41,16 @@ def check(path, version):
             require('com/nstut/machinometry/mekanism/mixin/SpsTransfer.class' in entries, 'Missing SPS hook class')
             require('com/nstut/machinometry/mekanism/ChemicalTotals.class' in entries, 'Missing SPS ledger')
             require(meters == keys('data/machinometry_mekanism/loot_tables/blocks/'), 'Loot tables differ')
+        if old:
+            lines = jar.read(assets + 'lang/en_us.lang').decode().splitlines()
+            language = dict(line.split('=', 1) for line in lines if '=' in line)
+        else:
+            language = json.loads(jar.read(assets + 'lang/en_us.json'))
         signatures = set()
         for meter in sorted(meters):
+            for suffix in ('.mount', '.description'):
+                key = 'tooltip.machinometry_mekanism.' + meter + suffix
+                require(language.get(key), f'Missing {key}')
             recipe = json.loads(jar.read(recipes + meter + '.json'))
             signature = json.dumps([recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
             require(signature not in signatures, f'Duplicate recipe for {meter}')

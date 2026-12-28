@@ -2,6 +2,9 @@
 
 ## 0.0.1 — Unreleased
 
+- Replaced cropped mechanism symbols with full-size markings on the mounting plates. Added optional Ponder placement lessons and GuideME recipe pages on compatible versions.
+- Added inventory help for every instrument using Mekanism’s own details and description keys.
+
 - Differentiated relay, vessel, cooling and production meters with distinct front plates and rear fittings.
 - Separated SPS cycle progress, one-second antimatter rate and per-tick chemical counters. Existing SPS processing and antimatter rate blocks keep their IDs. Check alarm settings after upgrading because the scales have changed.
 - Added armored dials, cooling ribs and a control panel tutorial.

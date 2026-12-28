@@ -19,6 +19,6 @@ final class MeterItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        dial.describe(lines);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) MeterHelp.append(dial, lines);
     }
 }

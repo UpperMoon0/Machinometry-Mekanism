@@ -41,26 +41,20 @@ def recipe(dial, circuit, alloy, index, neo):
 
 
 def main():
-    targets = {
-        "mount": "Mount on %s (%s)", "missing": "Requires Mekanism Generators",
-        "conversion": "an SPS or fusion reactor",
-        "tube": "a pressurized tube", "chemical": "a chemical tank", "cable": "a universal cable",
-        "matrix": "an induction matrix", "generator": "a heat, solar, bio, gas or wind generator",
-        "draw": "a factory or supported processing machine",
-        "fission": "a fission reactor", "fusion": "a fusion reactor", "turbine": "an industrial turbine",
-        "boiler": "a thermoelectric boiler", "tower": "a thermal evaporation plant",
-        "sps": "a supercritical phase shifter", "factory": "a factory", "machine": "an activatable machine",
-        "miner": "a digital miner", "qio": "a public QIO component",
-    }
-    lang = {"tooltip."+NAMESPACE+"."+key: value for key, value in targets.items()}
+    help_text = json.loads((ROOT / "tools/tooltips.json").read_text(encoding="utf8"))
+    prefix = "tooltip." + NAMESPACE + "."
+    lang = {prefix + "missing": "Requires Mekanism Generators",
+            prefix + "unit": "Display unit: %s",
+            prefix + "alarm": "Sneak and use to change the alarm threshold."}
     dials = re.findall(r'^    ([A-Z_]+)\("([^"]+)", (\d+)\)', next(SHARED.rglob("Dial.java")).read_text(), re.M)
-    assert len(dials) == 39
+    assert len(dials) == 39 and set(help_text) == {name.lower() for name, _, _ in dials}
     labels = ("FLOW TANK GAS INFUSE DYE SLURRY RAD SEND BUFFER STORE IN OUT FE GEN TEMP BURN DAMAGE "
               "LEVEL HEAT WASTE PLASMA INJECT ROTOR POWER TEMP BOIL EVAP INPUT RATE STOCK "
               "DRAW LANES CYCLE RUN LEFT ITEMS TYPES").split()
     unlocks = {}
     for i, (name, unit, scale) in enumerate(dials):
         dial = name.lower()
+        lang[prefix + dial + ".mount"], lang[prefix + dial + ".description"] = help_text[dial]
         group = max(k for k, first in enumerate((0, 7, 14, 22, 27, 30, 35)) if i >= first)
         family, color, circuit, alloy = FAMILIES[group]
         index = i - (0, 7, 14, 22, 27, 30, 35)[group]
@@ -69,6 +63,9 @@ def main():
         label = name.replace("_", " ").title().replace("Qio", "QIO").replace("Sps", "SPS").replace(" Fe", " FE")
         label = {"sps_processing": "SPS Cycle Progress", "chemical_flow": "Chemical Tube Flow", "turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
         lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if unit.endswith(("/s", "/t")) else " Gauge")
+        scene = "machinometry.ponder.machinometry_mekanism_" + dial
+        lang[scene + ".header"] = lang["block."+NAMESPACE+"."+dial]
+        lang[scene + ".text_1"], lang[scene + ".text_2"] = help_text[dial]
         write(ASSETS / "models/item" / (dial+".json"), {"parent": BLOCK+dial})
         for platform in ("forge-1.20.1", "neoforge-1.21.1"):
             neo = platform.startswith("neo")
@@ -91,6 +88,27 @@ def main():
                   "items": [{"items": item if neo else [item]}]}}},
                "rewards": {"recipes": recipes}})
     write(ASSETS / "lang/en_us.json", lang)
+
+    # Preserve legacy block names and emit only entries supported by Mekanism 9.
+    legacy = ROOT / "platforms/forge-1.12.2/src/main/resources/assets" / NAMESPACE
+    locale = legacy / "lang/en_us.lang"
+    entries = [line for line in locale.read_text(encoding="utf8").splitlines() if not line.startswith(prefix)]
+    entries.extend(prefix + key + "=" + value for key, value in {
+        "missing": lang[prefix + "missing"], "unit": lang[prefix + "unit"], "alarm": lang[prefix + "alarm"],
+        "details": "Hold %s for details.", "description": "Hold %s + %s for a description."
+    }.items())
+    legacy_help = dict(help_text)
+    legacy_help.update({
+        "chemical_production": ("Mount on a formed Fusion Reactor.", "Shows D-T fuel mixed by the reactor in mB/t."),
+        "chemical_consumption": ("Mount on a formed Fusion Reactor.", "Shows D-T fuel burned by the reactor in mB/t."),
+        "chemical_flow": ("Mount on a Pressurized Tube.", "Shows accepted gas emissions across the network in mB/t."),
+        "evaporation_rate": ("Mount on a formed Thermal Evaporation Controller.", help_text["evaporation_rate"][1])
+    })
+    for recipe_file in sorted((legacy / "recipes").glob("*.json")):
+        dial = recipe_file.stem
+        mount, description = legacy_help[dial]
+        entries.extend([prefix + dial + ".mount=" + mount, prefix + dial + ".description=" + description])
+    locale.write_text("\n".join(entries) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":
