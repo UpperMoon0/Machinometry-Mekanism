@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: "Chemical Tube Flow Meter"
+  title: "Chemical Network Output Meter"
   icon: machinometry_mekanism:chemical_flow
   parent: machinometry_mekanism:index.md
   position: 8
@@ -8,13 +8,13 @@ item_ids:
   - machinometry_mekanism:chemical_flow
 ---
 
-# Chemical Tube Flow Meter
+# Chemical Network Output Meter
 
 <ItemImage id="machinometry_mekanism:chemical_flow" scale="2" />
 
-Mount on a Pressurized Tube.
+Clip onto the side of a straight Pressurized Tube.
 
-Counts accepted emissions across the entire tube network in mB/t.
+Counts chemicals accepted across the whole network in mB/t. Branches share one reading.
 
 ## Try it
 

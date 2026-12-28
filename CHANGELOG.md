@@ -2,6 +2,9 @@
 
 ## 0.0.1 — Unreleased
 
+- Added split collars for tubes and cables. Renamed network meters to clarify that all branches share a reading. Existing blocks and settings keep their IDs.
+- Distinguished electrical output from kinetic output and redesigned six instrument housings.
+
 - Ponder builds seven multiblock assemblies layer by layer and shows connected chemical tubes and energy cables.
 - Added read-only Lua access through the optional Machinometry computer interface.
 - Replaced cropped mechanism symbols with full-size markings on the mounting plates. Added optional Ponder placement lessons and GuideME recipe pages on compatible versions.

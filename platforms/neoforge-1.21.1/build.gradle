@@ -77,6 +77,7 @@ tasks.named('processResources') {
     exclude { file ->
         !file.directory && file.path.startsWith('assets/machinometry_mekanism/') &&
                 (file.path.contains('/blockstates/') || file.path.contains('/models/')) &&
+                !file.name.startsWith('network_clamp') &&
                 !availableDials.contains(file.name.replace('_alarm.json', '.json'))
     }
 }

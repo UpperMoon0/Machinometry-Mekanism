@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: "Generator Output Meter"
+  title: "Electrical Generator Output Meter"
   icon: machinometry_mekanism:generator_output
   parent: machinometry_mekanism:index.md
   position: 23
@@ -8,7 +8,7 @@ item_ids:
   - machinometry_mekanism:generator_output
 ---
 
-# Generator Output Meter
+# Electrical Generator Output Meter
 
 <ItemImage id="machinometry_mekanism:generator_output" scale="2" />
 

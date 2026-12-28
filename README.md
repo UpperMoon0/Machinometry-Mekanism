@@ -42,7 +42,11 @@ Hover over the instrument and hold **W** for a Ponder placement lesson or **G** 
 
 On a matrix, put an input meter on one port and an output meter on another. Simultaneous charging and discharge can produce a steady stored amount while both meters show activity.
 
-On a fusion reactor, compare the Fusion Injection Setting with Chemical Production and Chemical Consumption. If the limit is 8 mB/t and only 2 mB of tritium is available, the reactor can mix at most 4 mB of D-T fuel that tick. Extra premixed fuel can raise consumption above 4 mB. For delivery through tubes, use Chemical Tube Flow.
+On a fusion reactor, compare the Fusion Injection Setting with Chemical Production and Chemical Consumption. If the limit is 8 mB/t and only 2 mB of tritium is available, the reactor can mix at most 4 mB of D-T fuel that tick. Extra premixed fuel can raise consumption above 4 mB. For delivery through tubes, use Chemical Network Output.
+
+## Monitoring a branch
+
+Fit a Chemical Network Output Meter to a straight Pressurized Tube, or an Energy Network Output Meter to a Universal Cable. Keep the original transmitter in place. The collar reads the entire connected network, including other branches. Use the [two-consumer example](docs/tutorial.md#check-the-scope-of-a-network-meter) to check your setup.
 
 ## Troubleshooting
 

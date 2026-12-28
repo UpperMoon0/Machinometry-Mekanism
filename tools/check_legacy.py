@@ -57,9 +57,14 @@ def check(path, version):
             signatures.add(signature)
             require(recipe['result']['item'] == 'machinometry_mekanism:' + meter, f'Wrong output for {meter}')
             require(assets + 'models/item/' + meter + '.json' in entries, f'Missing item model for {meter}')
-            states = json.loads(jar.read(assets + 'blockstates/' + meter + '.json'))['variants']
-            require(len(states) == (6 if old else 12), f'Missing orientations for {meter}')
-            for variant in states.values():
+            data = json.loads(jar.read(assets + 'blockstates/' + meter + '.json'))
+            if meter in ('chemical_flow', 'cable_flow', 'cable_buffer'):
+                states = [part['apply'] for part in data['multipart']]
+                require(len(states) == (18 if old else 24), f'Missing collar rotations for {meter}')
+            else:
+                states = data['variants'].values()
+                require(len(states) == (6 if old else 12), f'Missing orientations for {meter}')
+            for variant in states:
                 model = variant['model'].split(':')[1].split('/')[-1]
                 mesh = json.loads(jar.read(assets + 'models/block/' + model + '.json'))
                 for texture in mesh.get('textures', {}).values():

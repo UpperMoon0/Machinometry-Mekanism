@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: "Cable Buffer Gauge"
+  title: "Energy Network Buffer Gauge"
   icon: machinometry_mekanism:cable_buffer
   parent: machinometry_mekanism:index.md
   position: 5
@@ -8,11 +8,11 @@ item_ids:
   - machinometry_mekanism:cable_buffer
 ---
 
-# Cable Buffer Gauge
+# Energy Network Buffer Gauge
 
 <ItemImage id="machinometry_mekanism:cable_buffer" scale="2" />
 
-Mount on a Universal Cable.
+Clip onto the side of a straight Universal Cable.
 
 Compares stored joules with the buffer capacity of the whole cable network.
 

@@ -2,6 +2,7 @@ package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.Instrument;
 import com.nstut.machinometry.api.ProbeBlock;
+import com.nstut.machinometry.api.Provider;
 import java.math.BigDecimal;
 import java.util.Locale;
 
@@ -57,7 +58,10 @@ enum Dial {
 
     ProbeBlock create() {
         Instrument instrument = new Instrument(MekanismMeters.ID + ":" + path, unit, BigDecimal.valueOf(scale));
-        return new ProbeBlock(instrument, (level, pos, side) ->
-                Measurements.read(this, level.getBlockEntity(pos)), unit.endsWith("/t") || this == ANTIMATTER_RATE || this == SPS_PROCESSING ? 1 : 10);
+        Provider provider = (level, pos, side) -> Measurements.read(this, level.getBlockEntity(pos));
+        if (this == CHEMICAL_FLOW || this == CABLE_FLOW || this == CABLE_BUFFER) {
+            return new NetworkMount(instrument, provider, this == CHEMICAL_FLOW, this == CABLE_BUFFER ? 10 : 1);
+        }
+        return new ProbeBlock(instrument, provider, unit.endsWith("/t") || this == ANTIMATTER_RATE || this == SPS_PROCESSING ? 1 : 10);
     }
 }

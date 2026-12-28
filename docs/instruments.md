@@ -5,7 +5,7 @@
 The full catalogue below describes Minecraft 1.20.1 and 1.21.1. Earlier versions have these differences.
 
 - **1.16.5** uses the split gas, infusion, pigment and slurry system. Its 39 instruments include factory lane and cycle counters, cable emissions, SPS input and antimatter production.
-- **1.12.2** provides the Gas Tank Gauge, Chemical Tube Flow Meter for gas tubes, Infusion Tank Gauge for the Metallurgic Infuser, Cable Buffer and Flow, Matrix Capacity, Matrix Input and Output, Matrix Output FE, Miner Target Count, Factory Power, Active Factory Lanes, Factory Cycles, Machine Activity, Boiler Temperature, Boiler Rate and Evaporation Rate. With Mekanism Generators it also offers Generator Output, Chemical Production and Consumption, Fusion Plasma Temperature, Fusion Injection Setting, Turbine Rotation and Estimated Turbine Production. The FE reading retains fractional values using the configured conversion ratio.
+- **1.12.2** provides the Gas Tank Gauge, Gas Network Output Meter for gas tubes, Infusion Tank Gauge for the Metallurgic Infuser, Energy Network Buffer and Output, Matrix Capacity, Matrix Input and Output, Matrix Output FE, Miner Target Count, Factory Power, Active Factory Lanes, Factory Cycles, Machine Activity, Boiler Temperature, Boiler Rate and Evaporation Rate. With Mekanism Generators it also offers Electrical Generator Output, Chemical Production and Consumption, Fusion Plasma Temperature, Fusion Injection Setting, Turbine Rotation and Estimated Turbine Production. The FE reading retains fractional values using the configured conversion ratio.
 
 Mount the Miner Target Count gauge on the **outside** of the Digital Miner’s three-by-three footprint. It reads the controller through the casing. An unloaded controller or restricted machine gives no reading.
 
@@ -17,7 +17,7 @@ Attach the back of the gauge to the target. Use a formed casing or port for mult
 | --- | --- |
 | Chemical Production | On a fusion reactor, actual D-T fuel mixed from deuterium and tritium, in mB/t. On an SPS, antimatter accepted in the output tank. |
 | Chemical Consumption | D-T fuel burned, including premixed fuel, or polonium consumed by an SPS, in mB/t. |
-| Chemical Tube Flow | The pressurized tube network's most recent accepted emissions, in mB/t. Covers gas, infusion, pigment and slurry on 10.4. |
+| Chemical Network Output | The pressurized tube network's most recent accepted emissions, in mB/t. Covers gas, infusion, pigment and slurry on 10.4. |
 | Chemical Tank | The occupied amount and capacity of a chemical tank. On 10.7 it also totals chemical tanks inside a machine. Creative chemical tanks are excluded. |
 | Gas Tank, Infusion Tank, Pigment Tank, Slurry Tank | Stored mB across machine tanks of the selected type in 10.4. Each view of a shared tank represents the same physical space. |
 | Radioactive Content | Stored mB of material with the radiation attribute relative to total gas capacity in 10.4 or chemical capacity in 10.7. This measures volume only. It cannot indicate ambient exposure. |
@@ -26,12 +26,12 @@ Attach the back of the gauge to the target. Use a formed casing or port for mult
 
 | Instrument | What it shows |
 | --- | --- |
-| Cable Flow | Joules sent by the universal cable network to acceptors during its last emission cycle. |
-| Cable Buffer | Energy in the universal cable network as a fraction of buffer capacity. |
+| Energy Network Output | Joules sent by the universal cable network to acceptors during its last emission cycle. |
+| Energy Network Buffer | Energy in the universal cable network as a fraction of buffer capacity. |
 | Matrix Capacity | Stored joules relative to installed storage. |
 | Matrix Input, Matrix Output | Independent last-tick input and output in J/t relative to the matrix transfer limit. |
 | Matrix Output FE | The same outbound power and transfer limit as Matrix Output, converted using Mekanism’s Forge Energy settings when enabled. |
-| Generator Output | J/t from solar, advanced solar and heat generators, or energy accepted into the internal buffer of a wind, bio or gas-burning generator. A full buffer can limit production. |
+| Electrical Generator Output | J/t from solar, advanced solar and heat generators, or energy accepted into the internal buffer of a wind, bio or gas-burning generator. A full buffer can limit production. |
 
 Choose **Matrix Output** for a Mekanism panel or **Matrix Output FE** to compare with an FE machine. Both observe one transfer. Adding their values would count it twice.
 

@@ -61,7 +61,9 @@ def main():
         if i >= 37:
             circuit, alloy, index = "elite", "alloy_atomic", i - 37
         label = name.replace("_", " ").title().replace("Qio", "QIO").replace("Sps", "SPS").replace(" Fe", " FE")
-        label = {"sps_processing": "SPS Cycle Progress", "chemical_flow": "Chemical Tube Flow", "turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
+        label = {"sps_processing": "SPS Cycle Progress", "chemical_flow": "Chemical Network Output",
+                 "cable_flow": "Energy Network Output", "cable_buffer": "Energy Network Buffer",
+                 "generator_output": "Electrical Generator Output", "turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
         lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if unit.endswith(("/s", "/t")) else " Gauge")
         scene = "machinometry.ponder.machinometry_mekanism_" + dial
         lang[scene + ".header"] = lang["block."+NAMESPACE+"."+dial]
@@ -101,7 +103,7 @@ def main():
     legacy_help.update({
         "chemical_production": ("Mount on a formed Fusion Reactor.", "Shows D-T fuel mixed by the reactor in mB/t."),
         "chemical_consumption": ("Mount on a formed Fusion Reactor.", "Shows D-T fuel burned by the reactor in mB/t."),
-        "chemical_flow": ("Mount on a Pressurized Tube.", "Shows accepted gas emissions across the network in mB/t."),
+        "chemical_flow": (help_text["chemical_flow"][0], "Counts gas accepted across the whole network in mB/t. Branches share one reading."),
         "evaporation_rate": ("Mount on a formed Thermal Evaporation Controller.", help_text["evaporation_rate"][1])
     })
     for recipe_file in sorted((legacy / "recipes").glob("*.json")):

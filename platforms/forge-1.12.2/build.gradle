@@ -46,6 +46,7 @@ dials.each { meter ->
     workshop.add("assets/machinometry_mekanism/models/item/${meter}.json".toString())
     workshop.add("assets/machinometry_mekanism/models/block/${meter}.json".toString())
 }
+workshop.add('assets/machinometry_mekanism/models/block/legacy_network_clamp*.json')
 processResources {
     from('../../shared/src/main/resources') {
         include workshop

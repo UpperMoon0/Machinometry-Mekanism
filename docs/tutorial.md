@@ -37,7 +37,7 @@ Run a smelting factory with cobblestone in two lanes and room for the stone. Mou
 
 | Mount | Instrument | What to look for |
 | --- | --- | --- |
-| Universal Cable supplying the factory | Cable Flow Meter | Energy delivered across the entire cable network, in J/t |
+| Universal Cable supplying the factory | Energy Network Output Meter | Energy delivered across the entire cable network, in J/t |
 | Factory | Factory Power Meter | Energy this machine used during the tick |
 | Factory | Active Factory Lanes Gauge | Lanes actually working out of all installed lanes |
 | Factory | Factory Cycles Meter | Lanes that finished a cycle in the last tick |
@@ -52,4 +52,11 @@ On an existing, formed fusion reactor from Mekanism Generators, place **Chemical
 
 With an injection setting of 8 mB/t and just 2 mB of tritium available, the reactor can mix at most 4 mB that tick. A burn reading of 7 mB is possible if the fuel tank also supplied premixed fuel. Check the tank before diagnosing an incorrect reading.
 
-For fuel delivered through a tube network, put **Chemical Tube Flow Meter** on a pressurized tube. Each dial on that network sees the same emissions. Counting those readings twice would overstate delivery.
+For fuel delivered through a tube network, put **Chemical Network Output Meter** on a pressurized tube. Each dial on that network sees the same emissions. Counting those readings twice would overstate delivery.
+
+
+## Check the scope of a network meter
+
+Attach an Energy Network Output Meter to a straight Universal Cable before a branch. Put another on a straight segment after the branch. Power two consumers from the same cable network. Both meters report the total delivered to the consumers. Stop one consumer and compare both readings again. Adding the readings would count the same deliveries twice.
+
+The collar wraps around a straight transmitter without breaking the line. A bend or junction leaves the pickup flat. Adjacent probes on one segment share a collar. The Chemical Network Output Meter works the same way on Pressurized Tubes. On Minecraft 1.12.2 look for the Gas Network Output Meter.

@@ -10,6 +10,7 @@ fileTree('src/main/resources/data/machinometry_mekanism/recipes').matching { inc
     workshop.add("assets/machinometry_mekanism/models/block/${meter}.json".toString())
     workshop.add("assets/machinometry_mekanism/models/block/${meter}_alarm.json".toString())
 }
+workshop.add('assets/machinometry_mekanism/models/block/network_clamp*.json')
 processResources {
     from('../../shared/src/main/resources') {
         include workshop

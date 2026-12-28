@@ -27,9 +27,16 @@ def verify(addon, upstream):
         assert mod["license"] == "MIT"
         dependencies = {d["modId"]: d for d in mod["dependencies"]["machinometry_mekanism"]}
         names = jar.namelist()
-        assert not any(name.endswith(("ChemicalTest.class", "FactoryBenchmark.class", "bench.nbt", "factory.nbt"))
+        assert not any(name.endswith(("ChemicalTest.class", "NetworkFixtures.class", "FactoryBenchmark.class", "bench.nbt", "factory.nbt"))
                        for name in names), "Test fixture in release"
         assert not any(name.startswith(("mekanism/", "com/nstut/machinometry/api/")) for name in names)
+        root = "assets/machinometry_mekanism/"
+        for meter in ("cable_flow", "cable_buffer", "chemical_flow"):
+            parts = json.loads(jar.read(root + "blockstates/" + meter + ".json"))["multipart"]
+            assert len(parts) == 24, meter
+            for part in parts:
+                model = part["apply"]["model"].split(":")[1]
+                assert root + "models/" + model + ".json" in names, model
         config = json.loads(jar.read("machinometry_mekanism.mixins.json"))
         package = config["package"].replace(".", "/")
         for mixin in config["mixins"]:

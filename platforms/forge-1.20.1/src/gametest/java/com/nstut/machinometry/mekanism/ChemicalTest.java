@@ -20,6 +20,20 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ChemicalTest {
     @GameTest(template = "bench", timeoutTicks = 100)
+    public static void tubeMount(GameTestHelper helper) {
+        NetworkFixtures.check(helper,
+                BuiltInRegistries.BLOCK.get(new ResourceLocation("mekanism:basic_pressurized_tube")),
+                BuiltInRegistries.BLOCK.get(new ResourceLocation("machinometry_mekanism:chemical_flow")));
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 100)
+    public static void cableMount(GameTestHelper helper) {
+        NetworkFixtures.check(helper,
+                BuiltInRegistries.BLOCK.get(new ResourceLocation("mekanism:basic_universal_cable")),
+                BuiltInRegistries.BLOCK.get(new ResourceLocation("machinometry_mekanism:cable_buffer")));
+    }
+
+    @GameTest(template = "bench", timeoutTicks = 100)
     public static void committedHydrogen(GameTestHelper helper) {
         BlockPos gauge = new BlockPos(1, 1, 1);
         BlockPos target = gauge.south();

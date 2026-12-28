@@ -27,6 +27,7 @@ for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
     rewards = {recipe for unlock in unlocks.glob("*.json") for recipe in load(unlock)["rewards"]["recipes"]}
     assert rewards == {"machinometry_mekanism:" + recipe.stem for recipe in recipes.glob("*.json")}
     distinct = set()
+    shapes = {}
     for recipe in recipes.glob("*.json"):
         name = recipe.stem
         full = "machinometry_mekanism:" + name
@@ -40,7 +41,26 @@ for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
         assert crafting["result"]["id" if neo else "item"] == full
         distinct.add(tuple(crafting["key"][key]["item"] for key in "".join(crafting["pattern"])))
         assert load(drops / recipe.name)["pools"][0]["entries"][0]["name"] == full
-        variants = load(assets / "blockstates" / recipe.name)["variants"]
+        state = load(assets / "blockstates" / recipe.name)
+        model = model_family("machinometry_mekanism:block/" + name)
+        geometry = tuple(sorted(tuple(e["from"] + e["to"]) for e in model["elements"]))
+        assert geometry not in shapes, (name, shapes.get(geometry))
+        shapes[geometry] = name
+        if name in ("chemical_flow", "cable_flow", "cable_buffer"):
+            assert "Network" in lang["block." + full.replace(":", ".")]
+            parts = state["multipart"]
+            variants = {tuple(p["when"].items()): p["apply"] for p in parts if "powered" in p["when"]}
+            for face, axes in (("north", "xy"), ("south", "xy"), ("west", "zy"), ("east", "zy"), ("up", "xz"), ("down", "xz")):
+                clamps = [p for p in parts if p["when"]["facing"] == face and "clamp" in p["when"]]
+                assert [p["when"]["clamp"] for p in clamps] == list(axes)
+                for i, part in enumerate(clamps):
+                    shape = model_family(part["apply"]["model"])
+                    for piece in shape["elements"]:
+                        a, b = piece["from"], piece["to"]
+                        assert 16 <= a[2] < b[2] <= 32
+                        assert b[2] <= 21 or a[2] >= 27 or b[1-i] <= 5 or a[1-i] >= 11
+        else:
+            variants = state["variants"]
         assert len(variants) == 12
         for variant in variants.values():
             model = model_family(variant["model"])
