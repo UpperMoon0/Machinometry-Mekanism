@@ -57,16 +57,23 @@ public final class MeterSmoke {
                 place(level, port.north(), "mekanism:supercharged_coil");
                 // Mekanism's builder uses structural glass in the middle of the wall.
                 for (int y = -1; y <= 1; y++) place(level, face.offset(0, y, 0), "mekanism:sps_casing");
-                place(level, face.north(), "machinometry_mekanism:sps_processing");
-                place(level, face.above().north(), "machinometry_mekanism:antimatter_rate");
+                place(level, face.east(), "mekanism:sps_casing");
+                place(level, face.west(), "mekanism:sps_casing");
+                place(level, face.east().north(), "machinometry_mekanism:sps_processing");
+                place(level, face.west().north(), "machinometry_mekanism:antimatter_rate");
+                place(level, face.north(), "machinometry_mekanism:chemical_consumption");
+                place(level, face.above().north(), "machinometry_mekanism:chemical_production");
                 place(level, face.below().north(), "machinometry_mekanism:antimatter_stock");
             }
             if (tick < 80 || (tick > 120 && tick != 170)) return;
+            ProbeBlockEntity progress = (ProbeBlockEntity) level.getBlockEntity(face.east().north());
+            ProbeBlockEntity perSecond = (ProbeBlockEntity) level.getBlockEntity(face.west().north());
             ProbeBlockEntity feed = (ProbeBlockEntity) level.getBlockEntity(face.north());
             ProbeBlockEntity rate = (ProbeBlockEntity) level.getBlockEntity(face.above().north());
             ProbeBlockEntity stock = (ProbeBlockEntity) level.getBlockEntity(face.below().north());
             if (tick == 170) {
-                check(!feed.reading().available() && !rate.reading().available() && !stock.reading().available(),
+                check(!feed.reading().available() && !rate.reading().available() && !stock.reading().available()
+                        && !progress.reading().available() && !perSecond.reading().available(),
                         "Broken SPS retained readings");
                 System.out.println("MACHINOMETRY_MEKANISM_1165_SPS_PASS");
                 return;
@@ -84,9 +91,14 @@ public final class MeterSmoke {
                 data.supplyCoilEnergy(coil, MekanismConfig.general.spsEnergyPerInput.get().multiply(required));
                 return;
             }
+            if (tick == 90) {
+                check(progress.reading().available() && progress.reading().value().signum() == 0, "Progress did not reset");
+                check(perSecond.reading().available() && perSecond.reading().value().longValueExact() == 1, "Wrong antimatter rate");
+            }
             consumed += feed.reading().value().longValueExact();
             produced += rate.reading().value().longValueExact();
             if (tick == 120) {
+                check(perSecond.reading().available() && perSecond.reading().value().signum() == 0, "Stale antimatter rate");
                 check(data.inputTank.isEmpty() && data.outputTank.getStored() == 1, "Incorrect SPS yield");
                 check(consumed == required && produced == 1, "SPS recorded " + consumed + " in, " + produced + " out");
                 check(feed.reading().value().signum() == 0 && rate.reading().value().signum() == 0

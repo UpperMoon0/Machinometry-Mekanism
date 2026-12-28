@@ -85,7 +85,7 @@ final class Measurements {
         if (dial == Dial.GENERATOR_OUTPUT && MekanismMeters.generators) return Generators.output(tile);
         if (tile instanceof IMultiblock<?>) {
             MultiblockData data = ((IMultiblock<?>) tile).getMultiblock();
-            return data.isFormed() ? formed(dial, data) : unavailable();
+            return data.isFormed() ? formed(dial, data, tick) : unavailable();
         }
         if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityDigitalMiner)
             return of(((TileEntityDigitalMiner) tile).getToMine());
@@ -129,7 +129,7 @@ final class Measurements {
         return total.reading();
     }
 
-    private static Reading formed(Dial dial, MultiblockData data) {
+    private static Reading formed(Dial dial, MultiblockData data, long tick) {
         if (data instanceof MatrixMultiblockData) {
             MatrixMultiblockData matrix = (MatrixMultiblockData) data;
             switch (dial) {
@@ -150,11 +150,13 @@ final class Measurements {
             return of(((EvaporationMultiblockData) data).lastGain);
         if (data instanceof SPSMultiblockData) {
             SPSMultiblockData sps = (SPSMultiblockData) data;
+            if (dial == Dial.SPS_PROCESSING) return of(sps.getScaledProgress() * 100);
             if (dial == Dial.ANTIMATTER_STOCK) return of(sps.outputTank.getStored(), sps.outputTank.getCapacity());
             if (!(sps instanceof ChemicalTotals.Source)) return unavailable();
             ChemicalTotals totals = ((ChemicalTotals.Source) sps).machinometry$totals();
-            if (dial == Dial.SPS_PROCESSING || dial == Dial.CHEMICAL_CONSUMPTION) return of(totals.consumed());
-            if (dial == Dial.ANTIMATTER_RATE || dial == Dial.CHEMICAL_PRODUCTION) return of(totals.produced());
+            if (dial == Dial.ANTIMATTER_RATE) return totals.outputPerSecond(tick);
+            if (dial == Dial.CHEMICAL_CONSUMPTION) return of(totals.consumed());
+            if (dial == Dial.CHEMICAL_PRODUCTION) return of(totals.produced());
         }
         return MekanismMeters.generators ? Generators.formed(dial, data) : unavailable();
     }

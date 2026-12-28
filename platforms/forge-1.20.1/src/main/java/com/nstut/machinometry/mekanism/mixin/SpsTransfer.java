@@ -23,8 +23,8 @@ abstract class SpsTransfer implements ChemicalTotals.Source {
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
-    private void machinometry$reset(CallbackInfoReturnable<Boolean> callback) {
-        machinometry$totals.beginTick();
+    private void machinometry$reset(net.minecraft.world.level.Level level, CallbackInfoReturnable<Boolean> callback) {
+        machinometry$totals.beginSpsTick(level.getGameTime());
     }
 
     @Inject(method = "process", at = @At("RETURN"))

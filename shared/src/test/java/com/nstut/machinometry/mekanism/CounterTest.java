@@ -33,6 +33,41 @@ class CounterTest {
         assertFalse(Counters.lanes(active, new int[0], 1, true).available());
     }
 
+    @Test void outputWindowCountsOnlyCompletedAcceptedTicks() {
+        var sps = new ChemicalTotals();
+        for (int tick = 0; tick < 20; tick++) {
+            sps.beginSpsTick(tick);
+            assertFalse(sps.outputPerSecond(tick).available());
+            if (tick == 0) sps.inserted(true, 10, 8);
+            if (tick == 1) sps.inserted(false, 1, 0);
+            if (tick == 2) sps.inserted(true, 1, 1);
+        }
+        sps.beginSpsTick(20);
+        var rate = sps.outputPerSecond(20);
+        assertEquals(2, rate.value().intValueExact());
+        sps.inserted(true, 3, 0);
+        assertSame(rate, sps.outputPerSecond(20));
+        sps.beginSpsTick(21);
+        assertEquals(3, sps.outputPerSecond(21).value().intValueExact());
+        assertFalse(sps.outputPerSecond(23).available());
+        sps.beginSpsTick(23);
+        assertFalse(sps.outputPerSecond(23).available());
+        for (int tick = 24; tick <= 43; tick++) sps.beginSpsTick(tick);
+        assertTrue(sps.outputPerSecond(43).available());
+        assertEquals(0, sps.outputPerSecond(43).value().signum());
+    }
+
+    @Test void outputWindowDoesNotWrapLongSums() {
+        var sps = new ChemicalTotals();
+        for (int tick = 0; tick < 20; tick++) {
+            sps.beginSpsTick(tick);
+            sps.inserted(true, Long.MAX_VALUE, 0);
+        }
+        sps.beginSpsTick(20);
+        assertEquals(BigInteger.valueOf(Long.MAX_VALUE).multiply(BigInteger.valueOf(20)),
+                sps.outputPerSecond(20).value().toBigIntegerExact());
+    }
+
     @Test void spsUsesActualRemovalAndInsertion() {
         var sps = new ChemicalTotals();
         sps.inserted(false, 10, 0);

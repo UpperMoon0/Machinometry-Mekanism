@@ -104,8 +104,10 @@ final class Measurements {
             }
             if (multiblock instanceof SPSMultiblockData sps) {
                 return switch (dial) {
-                    case SPS_PROCESSING, CHEMICAL_CONSUMPTION -> of(((ChemicalTotals.Source) sps).machinometry$totals().consumed());
-                    case ANTIMATTER_RATE, CHEMICAL_PRODUCTION -> of(((ChemicalTotals.Source) sps).machinometry$totals().produced());
+                    case SPS_PROCESSING -> of(sps.getScaledProgress() * 100);
+                    case ANTIMATTER_RATE -> ((ChemicalTotals.Source) sps).machinometry$totals().outputPerSecond(tick);
+                    case CHEMICAL_CONSUMPTION -> of(((ChemicalTotals.Source) sps).machinometry$totals().consumed());
+                    case CHEMICAL_PRODUCTION -> of(((ChemicalTotals.Source) sps).machinometry$totals().produced());
                     case ANTIMATTER_STOCK -> of(sps.outputTank.getStored(), sps.outputTank.getCapacity());
                     default -> unavailable();
                 };

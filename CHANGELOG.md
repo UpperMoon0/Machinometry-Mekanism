@@ -2,6 +2,8 @@
 
 ## 0.0.1 — Unreleased
 
+- Differentiated relay, vessel, cooling and production meters with distinct front plates and rear fittings.
+- Separated SPS cycle progress, one-second antimatter rate and per-tick chemical counters. Existing SPS processing and antimatter rate blocks keep their IDs. Check alarm settings after upgrading because the scales have changed.
 - Added armored dials, cooling ribs and a control panel tutorial.
 - Added mountable instruments for chemical storage, tube and cable emissions, induction matrices, factory processing, Digital Miners and QIO storage.
 - Added reactor, generator, turbine, boiler, evaporation tower and SPS instruments.

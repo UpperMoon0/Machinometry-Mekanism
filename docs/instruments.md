@@ -30,8 +30,10 @@ Attach the back of the gauge to the target. Use a formed casing or port for mult
 | Cable Buffer | Energy in the universal cable network as a fraction of buffer capacity. |
 | Matrix Capacity | Stored joules relative to installed storage. |
 | Matrix Input, Matrix Output | Independent last-tick input and output in J/t relative to the matrix transfer limit. |
-| Matrix Output FE | Output and transfer limit converted through Mekanism's configured Forge Energy conversion when enabled. |
+| Matrix Output FE | The same outbound power and transfer limit as Matrix Output, converted using Mekanism’s Forge Energy settings when enabled. |
 | Generator Output | J/t from solar, advanced solar and heat generators, or energy accepted into the internal buffer of a wind, bio or gas-burning generator. A full buffer can limit production. |
+
+Choose **Matrix Output** for a Mekanism panel or **Matrix Output FE** to compare with an FE machine. Both observe one transfer. Adding their values would count it twice.
 
 Flow values refer to the whole attached network. They do not measure an individual connection. A split or merge changes which network the instrument observes.
 
@@ -58,8 +60,8 @@ The reactor, turbine and generator meters require Mekanism Generators.
 | Instrument | What it shows |
 | --- | --- |
 | Estimated Evaporation Rate | The tower's operating estimate in operations per tick. Recipe output size and integer rounding can change actual production. |
-| SPS Processing | Polonium actually removed from the input tank in the last SPS tick, in mB. |
-| Antimatter Rate | Antimatter accepted into the output tank in the last SPS tick, before automatic ejection. |
+| SPS Cycle Progress | Mekanism’s own progress toward the next mB of antimatter, including partial work. The percentage wraps at completion. |
+| Antimatter Rate | Antimatter accepted into the output tank over the last 20 complete SPS ticks, in mB/s. The gauge needs a full second of loaded ticks after a gap. |
 | Antimatter Stock | Amount remaining in the SPS output tank and its capacity. |
 | Factory Power | Native J/t draw on factories, chemical washers, isotopic centrifuges, rotary condensentrators, pigment mixers, antiprotonic nucleosynthesizers, electrolytic separators and chemical infusers. On 1.20.1 and 1.21.1 the resistive heater also reports its draw. |
 | Active Factory Lanes | Lanes actively processing divided by installed lanes. Paused lanes are excluded. |
@@ -68,4 +70,4 @@ The reactor, turbine and generator meters require Mekanism Generators.
 | Miner Target Count | Targets found so far during a search, then the remaining block count. |
 | QIO Storage, QIO Types | Item count and distinct type count against drive limits for a valid public frequency. |
 
-Use the SPS input and output meters together to distinguish consumption from production. The SPS can spend many ticks processing before a whole mB of antimatter enters the output tank.
+A partially charged SPS can show 50% cycle progress and zero production. When the next mB of antimatter enters the output tank, **Chemical Production** shows that delivery for one tick. **Antimatter Rate** keeps it in the rolling total for one game second. **Antimatter Stock** can still be zero if another machine immediately removes the product. Use **Chemical Consumption** to measure the polonium spent in each tick.

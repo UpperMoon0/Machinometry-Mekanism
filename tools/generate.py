@@ -67,8 +67,8 @@ def main():
         if i >= 37:
             circuit, alloy, index = "elite", "alloy_atomic", i - 37
         label = name.replace("_", " ").title().replace("Qio", "QIO").replace("Sps", "SPS").replace(" Fe", " FE")
-        label = {"chemical_flow": "Chemical Tube Flow", "turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
-        lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if "/t" in unit else " Gauge")
+        label = {"sps_processing": "SPS Cycle Progress", "chemical_flow": "Chemical Tube Flow", "turbine_production": "Estimated Turbine Production", "evaporation_rate": "Estimated Evaporation Rate", "fusion_injection": "Fusion Injection Setting", "turbine_rotation": "Turbine Display Rotation", "factory_lanes": "Active Factory Lanes", "miner_remaining": "Miner Target Count"}.get(dial, label)
+        lang["block."+NAMESPACE+"."+dial] = label + (" Meter" if unit.endswith(("/s", "/t")) else " Gauge")
         write(ASSETS / "models/item" / (dial+".json"), {"parent": BLOCK+dial})
         for platform in ("forge-1.20.1", "neoforge-1.21.1"):
             neo = platform.startswith("neo")

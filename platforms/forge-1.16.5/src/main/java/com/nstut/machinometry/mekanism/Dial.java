@@ -36,8 +36,8 @@ enum Dial {
     BOILER_RATE("mB/t", 100000),
     EVAPORATION_RATE("~op/t", 10),
     FACTORY_CYCLES("cycles/t", 9),
-    SPS_PROCESSING("mB/t", 1000),
-    ANTIMATTER_RATE("mB/t", 1),
+    SPS_PROCESSING("%", 100),
+    ANTIMATTER_RATE("mB/s", 20),
     ANTIMATTER_STOCK("mB", 1000),
     FACTORY_POWER("J/t", 10000),
     MACHINE_ACTIVITY("on", 1),
@@ -58,6 +58,6 @@ enum Dial {
     ProbeBlock create() {
         Instrument instrument = new Instrument(MekanismMeters.ID + ":" + path, unit, BigDecimal.valueOf(scale));
         return new ProbeBlock(instrument, (level, pos, side) ->
-                Measurements.read(this, level.getBlockEntity(pos)), unit.endsWith("/t") ? 1 : 10);
+                Measurements.read(this, level.getBlockEntity(pos)), unit.endsWith("/t") || this == ANTIMATTER_RATE || this == SPS_PROCESSING ? 1 : 10);
     }
 }

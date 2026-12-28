@@ -142,10 +142,10 @@ public final class ChemicalTest {
     public static void antimatterProduction(GameTestHelper helper) {
         int input = mekanism.common.config.MekanismConfig.general.spsInputPerAntimatter.get();
         var cost = mekanism.common.config.MekanismConfig.general.spsEnergyPerInput.get();
-        IndustrialFixtures.sps(helper, input, (data, port) -> {
-            data.inputTank.setStack(MekanismChemicals.POLONIUM.asStack(input));
+        IndustrialFixtures.sps(helper, input, (data, port, amount) -> {
+            if (data.inputTank.isEmpty()) data.inputTank.setStack(MekanismChemicals.POLONIUM.asStack(input));
             helper.assertTrue(data.canSupplyCoilEnergy(port), "SPS coil is not connected");
-            data.supplyCoilEnergy(port, Math.multiplyExact(cost, input));
+            data.supplyCoilEnergy(port, Math.multiplyExact(cost, amount));
         });
     }
 }

@@ -3,7 +3,6 @@ package com.nstut.machinometry.mekanism;
 import com.nstut.machinometry.api.ProbeBlock;
 import com.nstut.machinometry.api.ProbeBlockEntity;
 import java.util.function.Consumer;
-import java.util.function.BiConsumer;
 import mekanism.common.block.attribute.Attribute;
 import mekanism.common.block.attribute.AttributeHasBounding;
 import mekanism.common.command.builders.Builders;
@@ -303,7 +302,11 @@ final class IndustrialFixtures {
         }
     }
 
-    static void sps(GameTestHelper helper, int required, BiConsumer<SPSMultiblockData, TileEntitySPSPort> charge) {
+    interface ChargeSps {
+        void supply(SPSMultiblockData data, TileEntitySPSPort port, int amount);
+    }
+
+    static void sps(GameTestHelper helper, int required, ChargeSps charge) {
         new SpsShell().place(helper);
         BlockPos portPos = new BlockPos(4, 4, 7);
         helper.setBlock(portPos, block("mekanism:sps_port"));
@@ -313,14 +316,33 @@ final class IndustrialFixtures {
         // The builder uses structural glass on flat walls. Probes require actual SPS casings.
         for (int y = -1; y <= 1; y++) helper.setBlock(face.offset(0, y, 0), block("mekanism:sps_casing"));
         var casing = (TileEntitySPSCasing) helper.getBlockEntity(face);
-        var consumed = mount(helper, face, Direction.NORTH, Dial.SPS_PROCESSING);
-        var made = mount(helper, face.above(), Direction.NORTH, Dial.ANTIMATTER_RATE);
+        helper.setBlock(face.east(), block("mekanism:sps_casing"));
+        helper.setBlock(face.west(), block("mekanism:sps_casing"));
+        var progress = mount(helper, face.east(), Direction.NORTH, Dial.SPS_PROCESSING);
+        var rate = mount(helper, face.west(), Direction.NORTH, Dial.ANTIMATTER_RATE);
+        var consumed = mount(helper, face, Direction.NORTH, Dial.CHEMICAL_CONSUMPTION);
+        var made = mount(helper, face.above(), Direction.NORTH, Dial.CHEMICAL_PRODUCTION);
         var stock = mount(helper, face.below(), Direction.NORTH, Dial.ANTIMATTER_STOCK);
         helper.runAfterDelay(80, () -> {
             var data = casing.getMultiblock();
             helper.assertTrue(data.isFormed(), "SPS did not form");
             helper.assertTrue(consumed.reading().available() && made.reading().available(), "Missing SPS hooks");
-            charge.accept(data, port);
+            charge.supply(data, port, Math.max(1, required / 2));
+        });
+        helper.runAfterDelay(90, () -> {
+            var data = casing.getMultiblock();
+            helper.assertTrue(progress.reading().available() && progress.reading().value().doubleValue()
+                    == data.getScaledProgress() * 100, "Wrong cycle progress");
+            if (required > 1) {
+                helper.assertTrue(progress.reading().value().signum() > 0 && rate.reading().available()
+                        && rate.reading().value().signum() == 0, "Partial cycle counted as production");
+                charge.supply(data, port, required - required / 2);
+            }
+        });
+        helper.runAfterDelay(97, () -> {
+            helper.assertTrue(rate.reading().available() && rate.reading().value().longValueExact() == 1,
+                    "Did not retain the completed antimatter delivery");
+            helper.assertTrue(progress.reading().value().signum() == 0, "Cycle progress did not wrap");
         });
         long[] totals = {0, 0};
         for (int tick = 81; tick < 120; tick++) {
@@ -332,6 +354,7 @@ final class IndustrialFixtures {
         helper.runAfterDelay(120, () -> {
             var data = casing.getMultiblock();
             helper.assertTrue(data.inputTank.isEmpty() && data.outputTank.getStored() == 1, "Wrong SPS yield");
+            helper.assertTrue(rate.reading().available() && rate.reading().value().signum() == 0, "Stale antimatter rate");
             helper.assertTrue(totals[0] == required && totals[1] == 1, "SPS accounted " + totals[0] + " in, " + totals[1] + " out");
             helper.assertTrue(stock.reading().value().longValueExact() == 1 && made.reading().value().signum() == 0
                     && consumed.reading().value().signum() == 0, "Idle SPS did not retain only the stock");
@@ -339,7 +362,8 @@ final class IndustrialFixtures {
         });
         helper.runAfterDelay(170, () -> {
             helper.assertTrue(!consumed.reading().available() && !made.reading().available()
-                    && !stock.reading().available(), "Broken SPS retained readings");
+                    && !stock.reading().available() && !progress.reading().available() && !rate.reading().available(),
+                    "Broken SPS retained readings");
             helper.succeed();
         });
     }
