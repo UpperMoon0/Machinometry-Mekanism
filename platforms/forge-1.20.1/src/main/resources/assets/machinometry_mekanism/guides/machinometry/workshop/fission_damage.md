@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:fission_damage" scale="2" />
 
-Mount on a formed Fission Reactor.
+Use Fission Reactor Casing. Keep ports and adapters clear.
 
 Shows reactor damage as a percentage. Inspect the gauge for readings above 100%.
 

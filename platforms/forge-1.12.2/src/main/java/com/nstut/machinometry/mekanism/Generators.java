@@ -1,6 +1,10 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.Reading;
+import net.minecraft.util.EnumFacing;
+import mekanism.generators.common.tile.TileEntityGenerator;
+import mekanism.generators.common.tile.TileEntityAdvancedSolarGenerator;
+import mekanism.generators.common.tile.TileEntitySolarGenerator;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.UnitDisplayUtils.TemperatureUnit;
 import mekanism.generators.common.FusionReactor;
@@ -14,6 +18,17 @@ import static com.nstut.machinometry.api.Reading.*;
 
 /** Loaded only with the optional Mekanism Generators module. */
 final class Generators {
+    static boolean reserved(Object tile, EnumFacing side) {
+        if (!(tile instanceof TileEntityGenerator)) return false;
+        // Mekanism 9 exports from the front except on the basic solar panel.
+        // Read the common tile so optional IC2 / RF interfaces need not resolve.
+        if (tile instanceof TileEntitySolarGenerator) {
+            if (side == EnumFacing.UP) return true;
+            if (!(tile instanceof TileEntityAdvancedSolarGenerator)) return side == EnumFacing.DOWN;
+        }
+        return side == ((mekanism.common.tile.prefab.TileEntityBasicBlock) tile).facing;
+    }
+
     static Reading read(Dial dial, TileEntity tile) {
         if (dial == Dial.GENERATOR_OUTPUT && tile instanceof GenerationCount)
             return of(((GenerationCount) tile).machinometry$generation());

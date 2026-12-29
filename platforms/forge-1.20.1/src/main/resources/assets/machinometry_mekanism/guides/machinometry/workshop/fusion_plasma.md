@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:fusion_plasma" scale="2" />
 
-Mount on a formed Fusion Reactor.
+Use a Fusion Reactor Frame. Keep the laser path and ports clear.
 
 Measures plasma temperature in kelvin, separate from casing temperature.
 

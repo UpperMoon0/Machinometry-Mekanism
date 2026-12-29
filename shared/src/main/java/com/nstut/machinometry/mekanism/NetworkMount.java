@@ -1,7 +1,6 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.Instrument;
-import com.nstut.machinometry.api.ProbeBlock;
 import com.nstut.machinometry.api.Provider;
 import mekanism.common.tile.transmitter.TileEntityPressurizedTube;
 import mekanism.common.tile.transmitter.TileEntityUniversalCable;
@@ -16,7 +15,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /** The collar is decorative. Keep the transmitter and all of its capabilities in its own cell. */
-final class NetworkMount extends ProbeBlock {
+final class NetworkMount extends MachineMount {
     enum Clamp implements StringRepresentable {
         NONE, X, Y, Z;
         @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
@@ -55,6 +54,7 @@ final class NetworkMount extends ProbeBlock {
     }
 
     private Clamp fit(ServerLevel level, BlockPos pos, Direction face) {
+        if (OffsetCheck.bound(level.getBlockEntity(pos))) return Clamp.NONE;
         BlockPos target = pos.relative(face.getOpposite());
         if (!level.hasChunkAt(target)) return Clamp.NONE;
         Object tile = level.getBlockEntity(target);
@@ -75,7 +75,7 @@ final class NetworkMount extends ProbeBlock {
             if (!level.hasChunkAt(other)) continue;
             BlockState peer = level.getBlockState(other);
             if (peer.getBlock() instanceof NetworkMount && ((NetworkMount) peer.getBlock()).tube == tube
-                    && peer.getValue(FACING) == side) return Clamp.NONE;
+                    && peer.getValue(FACING) == side && !OffsetCheck.bound(level.getBlockEntity(other))) return Clamp.NONE;
         }
         return axis;
     }

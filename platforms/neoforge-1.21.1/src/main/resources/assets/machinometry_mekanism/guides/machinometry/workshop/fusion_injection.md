@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:fusion_injection" scale="2" />
 
-Mount on a formed Fusion Reactor.
+Use a Fusion Reactor Frame. Keep the laser path and ports clear.
 
 Shows the injection setting in mB/t. Compare with Chemical Production to check fuel mixing.
 

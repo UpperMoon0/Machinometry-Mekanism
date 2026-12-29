@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:generator_output" scale="2" />
 
-Mount on a supported solar, heat, wind, bio or gas generator.
+Leave the generator output, solar exposure and heat sources clear.
 
 Shows generated J/t. A full internal buffer can limit the reading.
 

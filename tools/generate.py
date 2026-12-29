@@ -101,10 +101,10 @@ def main():
     }.items())
     legacy_help = dict(help_text)
     legacy_help.update({
-        "chemical_production": ("Mount on a formed Fusion Reactor.", "Shows D-T fuel mixed by the reactor in mB/t."),
-        "chemical_consumption": ("Mount on a formed Fusion Reactor.", "Shows D-T fuel burned by the reactor in mB/t."),
+        "chemical_production": ("Use a Fusion Reactor Frame. Keep the laser path and ports clear.", "Shows D-T fuel mixed by the reactor in mB/t."),
+        "chemical_consumption": ("Use a Fusion Reactor Frame. Keep the laser path and ports clear.", "Shows D-T fuel burned by the reactor in mB/t."),
         "chemical_flow": (help_text["chemical_flow"][0], "Counts gas accepted across the whole network in mB/t. Branches share one reading."),
-        "evaporation_rate": ("Mount on a formed Thermal Evaporation Controller.", help_text["evaporation_rate"][1])
+        "evaporation_rate": ("Use a formed Thermal Evaporation Block. Leave the controller accessible.", help_text["evaporation_rate"][1])
     })
     for recipe_file in sorted((legacy / "recipes").glob("*.json")):
         dial = recipe_file.stem

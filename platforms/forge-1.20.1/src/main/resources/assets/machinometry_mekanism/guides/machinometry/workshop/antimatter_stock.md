@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:antimatter_stock" scale="2" />
 
-Mount on a formed Supercritical Phase Shifter.
+Use SPS Casing on a formed SPS. Keep its ports clear.
 
 Shows antimatter still in the output tank in mB relative to its capacity.
 

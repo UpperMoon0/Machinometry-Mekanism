@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:matrix_output_fe" scale="2" />
 
-Mount on a formed Induction Matrix.
+Use plain Induction Casing on a formed matrix. Leave ports open.
 
 Converts the same output as Matrix Output to FE/t using Mekanism's configured ratio.
 

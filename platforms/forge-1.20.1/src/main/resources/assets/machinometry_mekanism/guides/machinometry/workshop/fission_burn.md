@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:fission_burn" scale="2" />
 
-Mount on a formed Fission Reactor.
+Use Fission Reactor Casing. Keep ports and adapters clear.
 
 Measures fuel burned in mB/t relative to the maximum burn rate.
 

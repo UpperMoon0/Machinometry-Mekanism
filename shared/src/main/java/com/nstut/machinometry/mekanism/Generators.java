@@ -1,6 +1,9 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.Reading;
+import net.minecraft.core.Direction;
+import mekanism.generators.common.tile.TileEntityGenerator;
+import mekanism.generators.common.tile.TileEntityAdvancedSolarGenerator;
 import mekanism.common.lib.multiblock.MultiblockData;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.generators.common.content.fission.FissionReactorMultiblockData;
@@ -14,6 +17,15 @@ import static com.nstut.machinometry.api.Reading.unavailable;
 
 // Only resolved when the optional Generators module is loaded.
 final class Generators {
+    static boolean reserved(Object tile, Direction side) {
+        if (!(tile instanceof TileEntityGenerator)) return false;
+        if (tile instanceof TileEntitySolarGenerator) {
+            if (side == Direction.UP || side == Direction.DOWN) return true;
+            if (!(tile instanceof TileEntityAdvancedSolarGenerator)) return false;
+        }
+        return side == ((TileEntityGenerator) tile).getDirection();
+    }
+
     private Generators() {}
 
     static Reading output(TileEntityMekanism tile) {

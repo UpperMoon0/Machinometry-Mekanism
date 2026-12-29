@@ -23,6 +23,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(MekanismMeters.ID)
 @PrefixGameTestTemplate(false)
 public final class ChemicalTest {
+    @GameTest(template = "bench", timeoutTicks = 40)
+    public static void serviceFaces(GameTestHelper helper) {
+        IndustrialFixtures.serviceFaces(helper);
+    }
+
     @GameTest(template = "bench", timeoutTicks = 130)
     public static void tubeMount(GameTestHelper helper) {
         NetworkFixtures.check(helper,

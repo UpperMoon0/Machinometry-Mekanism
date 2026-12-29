@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:matrix_output" scale="2" />
 
-Mount on a formed Induction Matrix.
+Use plain Induction Casing on a formed matrix. Leave ports open.
 
 Measures the previous tick's output in J/t against the transfer limit.
 

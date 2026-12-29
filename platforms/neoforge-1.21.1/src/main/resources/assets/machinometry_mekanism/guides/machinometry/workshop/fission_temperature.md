@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:fission_temperature" scale="2" />
 
-Mount on a formed Fission Reactor.
+Use Fission Reactor Casing. Keep ports and adapters clear.
 
 Shows reactor temperature in kelvin. The needle reaches full scale at 1,200 K.
 

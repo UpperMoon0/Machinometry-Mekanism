@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:evaporation_rate" scale="2" />
 
-Mount on a formed Thermal Evaporation Plant.
+Use a formed Thermal Evaporation Block. Leave the controller accessible.
 
 Estimates recipe operations per tick. Output depends on the recipe and rounding.
 

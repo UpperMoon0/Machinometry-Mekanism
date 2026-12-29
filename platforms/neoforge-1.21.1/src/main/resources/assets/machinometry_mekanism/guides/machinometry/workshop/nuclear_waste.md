@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:nuclear_waste" scale="2" />
 
-Mount on a formed Fission Reactor.
+Use Fission Reactor Casing. Keep ports and adapters clear.
 
 Shows nuclear waste still in the reactor in mB.
 

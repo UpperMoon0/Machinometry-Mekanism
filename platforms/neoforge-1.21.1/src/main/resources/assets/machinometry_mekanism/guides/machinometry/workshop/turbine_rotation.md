@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:turbine_rotation" scale="2" />
 
-Mount on a formed Industrial Turbine.
+Use Turbine Casing. Keep vents and valves clear.
 
 Shows Mekanism's rotor animation speed as a percentage.
 

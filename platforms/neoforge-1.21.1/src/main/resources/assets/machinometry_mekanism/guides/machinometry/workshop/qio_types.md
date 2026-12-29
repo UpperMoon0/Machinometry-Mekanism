@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:qio_types" scale="2" />
 
-Mount on a QIO component with a public frequency.
+Use a public QIO device. Keep the importer or exporter rear free.
 
 Shows the number of distinct item types against the drive type limit.
 

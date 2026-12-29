@@ -108,3 +108,4 @@ dependencies { testImplementation 'junit:junit:4.13.2' }
 
 jar { exclude '**/*Smoke*' }
 compileJava { source file('../../shared/src/main/java/com/nstut/machinometry/mekanism/HousingModels.java') }
+compileJava { source file('../../shared/src/main/java/com/nstut/machinometry/mekanism/OffsetCheck.java') }

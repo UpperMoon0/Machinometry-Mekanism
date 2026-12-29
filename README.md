@@ -42,7 +42,13 @@ Hover over the instrument and hold **W** for a Ponder placement lesson or **G** 
 3. Right-click the gauge with an empty hand to open settings. Choose the alarm threshold and which faces send power. Turn the alarm off to keep only the comparator output.
 4. Connect a comparator for a signal from 0 to 15. The direct redstone signal activates at the threshold, which starts at 100%.
 
-On a matrix, put an input meter on one port and an output meter on another. Simultaneous charging and discharge can produce a steady stored amount while both meters show activity.
+### Keep service faces open
+
+Choose a free casing away from ports and controllers. On a Thermal Evaporation Plant, use a plain wall block, including on Forge 1.12.2. On a Digital Miner, choose a front corner to keep the top feed, upper rear ejection and power inputs accessible. Leave QIO importer and exporter inventories directly behind the device.
+
+Leave generator sockets and the sky above solar panels open. A heat generator can lose production if a panel replaces a lava source. With a foundation that supports offset mounting, crouch-use the Gauge Configurator on the machine, then use it normally on a separate panel within eight blocks and 30 seconds. This keeps every adjacent cell available.
+
+On a matrix, place both meters on ordinary Induction Casing. Each reads the entire formed matrix, so you can keep the ports free. Simultaneous charging and discharge can produce a steady stored amount while both meters show activity.
 
 On a fusion reactor, compare the Fusion Injection Setting with Chemical Production and Chemical Consumption. If the limit is 8 mB/t and only 2 mB of tritium is available, the reactor can mix at most 4 mB of D-T fuel that tick. Extra premixed fuel can raise consumption above 4 mB. For delivery through tubes, use Chemical Network Output.
 

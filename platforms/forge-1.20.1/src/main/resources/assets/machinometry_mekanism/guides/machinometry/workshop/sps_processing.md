@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:sps_processing" scale="2" />
 
-Mount on a formed Supercritical Phase Shifter.
+Use SPS Casing on a formed SPS. Keep its ports clear.
 
 Tracks progress toward the next mB of antimatter. The percentage wraps on completion.
 

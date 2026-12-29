@@ -42,6 +42,18 @@ final class Measurements {
             tile = ((TileEntityBoundingBlock) tile).getMainTile();
             if (!(tile instanceof TileEntityDigitalMiner) || tile.isInvalid()) return unavailable();
         }
+        // Legacy towers keep a Coord4D on each wall. Never dereference it before
+        // checking residency. A rebuilt controller may have dropped this member.
+        if (dial == Dial.EVAPORATION_RATE && tile instanceof TileEntityThermalEvaporationBlock
+                && !(tile instanceof TileEntityThermalEvaporationController)) {
+            TileEntityThermalEvaporationBlock wall = (TileEntityThermalEvaporationBlock) tile;
+            if (wall.master == null || wall.master.dimensionId != wall.getWorld().provider.getDimension()
+                    || !wall.getWorld().isBlockLoaded(wall.master.getPos())) return unavailable();
+            TileEntityThermalEvaporationController tower = wall.getController();
+            if (tower == null || tower.isInvalid() || !tower.structured
+                    || !tower.tankParts.contains(mekanism.api.Coord4D.get(wall))) return unavailable();
+            tile = tower;
+        }
         if (tile instanceof ISecurityTile && SecurityUtils.getSecurity((ISecurityTile) tile, Side.SERVER)
                 != ISecurityTile.SecurityMode.PUBLIC) return unavailable();
         long tick = tile.getWorld().getTotalWorldTime();

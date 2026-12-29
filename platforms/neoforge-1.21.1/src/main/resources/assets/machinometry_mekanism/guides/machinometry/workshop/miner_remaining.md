@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:miner_remaining" scale="2" />
 
-Mount on the outside of the Digital Miner.
+Use a front corner of the Digital Miner. Keep its ports clear.
 
 Counts targets found during the search, then blocks left to mine.
 

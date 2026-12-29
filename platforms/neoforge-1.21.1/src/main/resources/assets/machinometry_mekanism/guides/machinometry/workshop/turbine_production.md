@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:turbine_production" scale="2" />
 
-Mount on a formed Industrial Turbine.
+Use Turbine Casing. Keep vents and valves clear.
 
 Estimates J/t from displayed steam flow. Rounding can affect the result.
 

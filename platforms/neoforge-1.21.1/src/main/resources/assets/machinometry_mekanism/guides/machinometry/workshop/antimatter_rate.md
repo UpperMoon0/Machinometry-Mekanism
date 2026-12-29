@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:antimatter_rate" scale="2" />
 
-Mount on a formed Supercritical Phase Shifter.
+Use SPS Casing on a formed SPS. Keep its ports clear.
 
 Counts antimatter accepted over 20 completed ticks in mB/s. Allow one second after loading.
 

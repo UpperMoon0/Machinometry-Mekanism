@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:boiler_rate" scale="2" />
 
-Mount on a formed Thermoelectric Boiler.
+Use Boiler Casing. Leave the boiler valves free.
 
 Shows the last boil rate in mB/t. Steam can remain in the boiler after production.
 

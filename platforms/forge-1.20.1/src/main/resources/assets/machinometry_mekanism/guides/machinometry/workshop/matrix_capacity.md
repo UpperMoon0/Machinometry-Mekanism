@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:matrix_capacity" scale="2" />
 
-Mount on a formed Induction Matrix.
+Use plain Induction Casing on a formed matrix. Leave ports open.
 
 Shows stored joules as a fraction of installed storage capacity.
 

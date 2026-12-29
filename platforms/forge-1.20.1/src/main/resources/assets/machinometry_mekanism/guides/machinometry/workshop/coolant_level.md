@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:coolant_level" scale="2" />
 
-Mount on a formed Fission Reactor.
+Use Fission Reactor Casing. Keep ports and adapters clear.
 
 Compares the remaining water or chemical coolant with coolant capacity.
 

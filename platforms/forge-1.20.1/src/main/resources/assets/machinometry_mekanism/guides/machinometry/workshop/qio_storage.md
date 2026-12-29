@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:qio_storage" scale="2" />
 
-Mount on a QIO component with a public frequency.
+Use a public QIO device. Keep the importer or exporter rear free.
 
 Compares the frequency's stored item count with the installed drive capacity.
 

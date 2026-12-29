@@ -51,6 +51,25 @@ final class IndustrialFixtures {
         return (ProbeBlockEntity) helper.getBlockEntity(pos);
     }
 
+    static void serviceFaces(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var local = new BlockPos(2, 1, 2);
+        var pos = helper.absolutePos(local);
+        for (String id : java.util.List.of("mekanism:qio_importer", "mekanism:qio_exporter")) {
+            helper.setBlock(local, block(id));
+            var tile = (mekanism.common.tile.base.TileEntityMekanism) helper.getBlockEntity(local);
+            Direction back = tile.getDirection().getOpposite();
+            for (Direction side : Direction.values())
+                helper.assertTrue(MachineMount.reserved(level, pos, side) == (side == back),
+                        "Wrong service face on " + id + " " + side);
+        }
+        helper.setBlock(local, block("mekanismgenerators:solar_generator"));
+        for (Direction side : Direction.values())
+            helper.assertTrue(MachineMount.reserved(level, pos, side) == (side.getAxis() == Direction.Axis.Y),
+                    "Wrong solar service face " + side);
+        helper.succeed();
+    }
+
     static void matrix(GameTestHelper helper) {
         // Two interior positions, one for the cell and one for the provider.
         for (int x = 2; x <= 5; x++) for (int y = 2; y <= 4; y++) for (int z = 2; z <= 4; z++) {
@@ -148,7 +167,12 @@ final class IndustrialFixtures {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, block("mekanismgenerators:bio_generator"));
         var generator = (TileEntityBioGenerator) helper.getBlockEntity(pos);
-        var output = mount(helper, pos, Direction.NORTH, Dial.GENERATOR_OUTPUT);
+        Direction front = generator.getDirection();
+        helper.assertTrue(MachineMount.reserved(helper.getLevel(), helper.absolutePos(pos), front),
+                "Generator output must remain open");
+        helper.assertTrue(!MachineMount.reserved(helper.getLevel(), helper.absolutePos(pos), front.getClockWise()),
+                "Generator side should accept a panel");
+        var output = mount(helper, pos, front.getClockWise(), Dial.GENERATOR_OUTPUT);
         var energy = generator.getEnergyContainer();
         fuel.accept(generator);
         helper.runAfterDelay(12, () -> {
@@ -346,7 +370,18 @@ final class IndustrialFixtures {
         helper.setBlock(center, block("mekanism:digital_miner"));
         var state = helper.getBlockState(center);
         Attribute.get(state, AttributeHasBounding.class).placeBoundingBlocks(helper.getLevel(), helper.absolutePos(center), state);
-        var count = mount(helper, center.north(), Direction.NORTH, Dial.MINER_REMAINING);
+        var level = helper.getLevel();
+        var base = helper.absolutePos(center);
+        var front = ((mekanism.common.tile.machine.TileEntityDigitalMiner) helper.getBlockEntity(center)).getDirection();
+        var back = front.getOpposite();
+        helper.assertTrue(MachineMount.reserved(level, base.above(), Direction.UP), "Replacement feed exposed");
+        helper.assertTrue(MachineMount.reserved(level, base.above().relative(back), back), "Ejector exposed");
+        for (Direction power : java.util.List.of(front.getClockWise(), front.getCounterClockWise()))
+            helper.assertTrue(MachineMount.reserved(level, base.relative(power), power), "Power input exposed");
+        helper.assertTrue(MachineMount.reserved(level, base, Direction.DOWN), "Bottom socket exposed");
+        var corner = center.relative(front).relative(front.getClockWise());
+        helper.assertTrue(!MachineMount.reserved(level, helper.absolutePos(corner), front), "Free corner rejected");
+        var count = mount(helper, corner, front, Dial.MINER_REMAINING);
         helper.runAfterDelay(30, () -> {
             helper.assertTrue(count.reading().available() && count.reading().value().signum() == 0,
                     "Empty miner should be readable through the outer casing");

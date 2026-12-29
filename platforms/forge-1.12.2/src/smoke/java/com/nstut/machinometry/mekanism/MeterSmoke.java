@@ -30,6 +30,32 @@ public final class MeterSmoke {
     private static BlockPos tank;
     private static int completed, transferred;
 
+    private static void evaporationWall(WorldServer level) {
+        BlockPos origin = tank.south(10);
+        BlockPos controller = origin.up().east();
+        BlockPos wall = controller.east();
+        if (age == 1) {
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) {
+                BlockPos part = origin.add(x, y, z);
+                if (part.equals(controller)) continue;
+                if (y == 0 || x == 0 || x == 3 || z == 0 || z == 3)
+                    level.setBlockState(part, MekanismBlocks.BasicBlock2.getStateFromMeta(0));
+                else level.setBlockToAir(part);
+            }
+            level.setBlockState(controller, MekanismBlocks.BasicBlock.getStateFromMeta(14));
+            level.setBlockState(wall.north(), ForgeRegistries.BLOCKS.getValue(
+                    new ResourceLocation(MekanismMeters.ID, "evaporation_rate")).getDefaultState());
+        } else if (age == 35 || age == 70 || age == 110) {
+            Reading meter = ((ProbeBlockEntity) level.getTileEntity(wall.north())).reading();
+            Reading direct = Measurements.read(Dial.EVAPORATION_RATE, level.getTileEntity(controller));
+            if (meter.available() != (age != 70) || direct.available() != meter.available()
+                    || !level.isAirBlock(controller.north()))
+                throw new AssertionError("Evaporation wall did not follow formation at tick " + age);
+            if (age == 35) level.setBlockToAir(controller.west());
+            if (age == 70) level.setBlockState(controller.west(), MekanismBlocks.BasicBlock2.getStateFromMeta(0));
+        }
+    }
+
     private static void machineCases(WorldServer level) {
         BlockPos machine = tank.west(3);
         BlockPos cable = tank.south(4);
@@ -163,6 +189,7 @@ public final class MeterSmoke {
         BlockPos miner = tank.east(4);
         ++age;
         machineCases(level);
+        evaporationWall(level);
         if (age == 1) {
             gas = new Branches(level, tank.north(9), false);
             power = new Branches(level, tank.north(13), true);

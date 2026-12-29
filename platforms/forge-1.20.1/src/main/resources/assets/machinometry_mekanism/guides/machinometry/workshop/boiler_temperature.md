@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:boiler_temperature" scale="2" />
 
-Mount on a formed Thermoelectric Boiler.
+Use Boiler Casing. Leave the boiler valves free.
 
 Shows boiler temperature in kelvin.
 

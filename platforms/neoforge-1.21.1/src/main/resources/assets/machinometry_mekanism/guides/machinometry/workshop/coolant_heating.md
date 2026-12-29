@@ -12,7 +12,7 @@ item_ids:
 
 <ItemImage id="machinometry_mekanism:coolant_heating" scale="2" />
 
-Mount on a formed Fission Reactor.
+Use Fission Reactor Casing. Keep ports and adapters clear.
 
 Shows coolant heated inside the reactor in mB/t. Output pipes may carry a different amount.
 

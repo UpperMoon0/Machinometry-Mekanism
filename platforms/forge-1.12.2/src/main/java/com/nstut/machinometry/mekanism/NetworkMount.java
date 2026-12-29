@@ -1,7 +1,6 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.Instrument;
-import com.nstut.machinometry.api.ProbeBlock;
 import com.nstut.machinometry.api.Provider;
 import mekanism.api.transmitters.TransmissionType;
 import mekanism.common.tile.transmitter.TileEntitySidedPipe;
@@ -15,7 +14,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 /** Keep six legacy metadata values and derive the split collar at render time. */
-final class NetworkMount extends ProbeBlock {
+final class NetworkMount extends MachineMount {
     enum Clamp implements IStringSerializable {
         NONE, X, Y, Z;
         @Override public String getName() { return name().toLowerCase(java.util.Locale.ROOT); }
@@ -35,6 +34,7 @@ final class NetworkMount extends ProbeBlock {
     }
 
     @Override public IBlockState getActualState(IBlockState state, IBlockAccess level, BlockPos pos) {
+        if (OffsetCheck.bound(level.getTileEntity(pos))) return state;
         EnumFacing face = state.getValue(FACING);
         BlockPos target = pos.offset(face.getOpposite());
         if (level instanceof World && !((World) level).isBlockLoaded(target)) return state;
@@ -52,7 +52,7 @@ final class NetworkMount extends ProbeBlock {
             if (level instanceof World && !((World) level).isBlockLoaded(other)) continue;
             IBlockState peer = level.getBlockState(other);
             if (peer.getBlock() instanceof NetworkMount && ((NetworkMount) peer.getBlock()).tube == tube
-                    && peer.getValue(FACING) == side) return state;
+                    && peer.getValue(FACING) == side && !OffsetCheck.bound(level.getTileEntity(other))) return state;
         }
         return state.withProperty(CLAMP, axis);
     }
