@@ -35,6 +35,22 @@ final class Measurements {
                 return MinerTargets.count(searching, search.found, miner.oresToMine.values());
             });
 
+    // Network subscriptions and rolling totals must not be started by the target preview.
+    static boolean accepts(Dial dial, TileEntity target) {
+        if (dial == Dial.CHEMICAL_FLOW) return target instanceof TileEntityPressurizedTube;
+        if (dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) {
+            if (!(target instanceof TileEntityTransmitter<?, ?, ?>)) return false;
+            TileEntityTransmitter<?, ?, ?> cable = (TileEntityTransmitter<?, ?, ?>) target;
+            if (!cable.getTransmitter().hasTransmitterNetwork()) return false;
+            Object network = cable.getTransmitter().getTransmitterNetwork();
+            return network instanceof EnergyNetwork;
+        }
+        if (dial == Dial.MINER_REMAINING)
+            return target instanceof TileEntityDigitalMiner || target instanceof TileEntityBoundingBlock;
+        // Remaining machine-local views share the sampler's security and formation checks.
+        return read(dial, target).available();
+    }
+
     static Reading read(Dial dial, TileEntity tile) {
         if (tile == null || tile.isInvalid() || tile.getWorld() == null) return unavailable();
         // The miner occupies 3 x 2 x 3 blocks. Resolve the outer casing before checking security.

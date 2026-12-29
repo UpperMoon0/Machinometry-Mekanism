@@ -45,6 +45,19 @@ final class Measurements {
             new Storage(of(frequency.getTotalItemCount(), frequency.getTotalItemCountCapacity()),
                     of(frequency.getTotalItemTypes(false), frequency.getTotalItemTypeCapacity())));
 
+    // Network subscriptions and rolling totals must not be started by the target preview.
+    static boolean accepts(Dial dial, BlockEntity target) {
+        if (dial == Dial.CHEMICAL_FLOW) return target instanceof TileEntityPressurizedTube;
+        if (dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) return target instanceof TileEntityUniversalCable;
+        if (dial == Dial.QIO_STORAGE || dial == Dial.QIO_TYPES) return target instanceof IQIOFrequencyHolder;
+        if (dial == Dial.FACTORY_LANES || dial == Dial.FACTORY_CYCLES) return target instanceof TileEntityFactory<?>;
+        if (dial == Dial.ANTIMATTER_RATE)
+            return target instanceof IMultiblock<?> && ((IMultiblock<?>) target).getMultiblock() instanceof SPSMultiblockData;
+        if (target instanceof TileEntityUniversalCable) return false;
+        // Remaining machine-local views share the sampler's security and formation checks.
+        return read(dial, target).available();
+    }
+
     static Reading read(Dial dial, BlockEntity target) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
         // The miner occupies 3 x 2 x 3 blocks. Resolve a casing before checking controller security.

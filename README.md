@@ -46,7 +46,7 @@ Hover over the instrument and hold **W** for a Ponder placement lesson or **G** 
 
 Choose a free casing away from ports and controllers. On a Thermal Evaporation Plant, use a plain wall block, including on Forge 1.12.2. On a Digital Miner, choose a front corner to keep the top feed, upper rear ejection and power inputs accessible. Leave QIO importer and exporter inventories directly behind the device.
 
-Leave generator sockets and the sky above solar panels open. A heat generator can lose production if a panel replaces a lava source. With a foundation that supports offset mounting, crouch-use the Gauge Configurator on the machine, then use it normally on a separate panel within eight blocks and 30 seconds. This keeps every adjacent cell available.
+Leave generator sockets and the sky above solar panels open. A heat generator can lose production if a panel replaces a lava source. Right-click air with the Gauge Configurator and choose **Link machine**. Crouch-use the machine with the tool, then use it normally on a separate panel within eight blocks and 30 seconds. This keeps every adjacent cell available.
 
 On a matrix, place both meters on ordinary Induction Casing. Each reads the entire formed matrix, so you can keep the ports free. Simultaneous charging and discharge can produce a steady stored amount while both meters show activity.
 

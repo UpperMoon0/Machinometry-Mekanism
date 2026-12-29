@@ -11,8 +11,15 @@ import net.minecraft.util.EnumFacing;
 
 /** Keep dedicated service sockets clear. Configurable machine sides remain a player choice. */
 class MachineMount extends ProbeBlock {
-    MachineMount(Instrument instrument, Provider provider, int interval) {
+    private final Dial dial;
+
+    public boolean acceptsTarget(net.minecraft.world.WorldServer server, BlockPos pos, EnumFacing face) {
+        return Measurements.accepts(dial, server.getTileEntity(pos));
+    }
+
+    MachineMount(Dial dial, Instrument instrument, Provider provider, int interval) {
         super(instrument, provider, interval);
+        this.dial = dial;
     }
 
     @Override public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side) {

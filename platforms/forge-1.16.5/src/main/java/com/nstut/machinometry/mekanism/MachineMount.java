@@ -15,8 +15,15 @@ import net.minecraft.block.BlockState;
 
 /** Keep dedicated service sockets clear. Configurable machine sides remain a player choice. */
 class MachineMount extends ProbeBlock {
-    MachineMount(Instrument instrument, Provider provider, int interval) {
+    private final Dial dial;
+
+    public boolean acceptsTarget(net.minecraft.world.server.ServerWorld server, BlockPos pos, Direction face) {
+        return Measurements.accepts(dial, server.getBlockEntity(pos));
+    }
+
+    MachineMount(Dial dial, Instrument instrument, Provider provider, int interval) {
         super(instrument, provider, interval);
+        this.dial = dial;
     }
 
     @Override public BlockState getStateForPlacement(BlockItemUseContext context) {

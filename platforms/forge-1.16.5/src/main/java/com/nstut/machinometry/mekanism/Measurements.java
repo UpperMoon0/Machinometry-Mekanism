@@ -51,6 +51,19 @@ final class Measurements {
     private static final NetworkSamples<TileEntityFactory<?>, Reading> CYCLES =
             new NetworkSamples<>(1, factory -> LegacySnapshots.factory(factory, true));
 
+    // Network subscriptions and rolling totals must not be started by the target preview.
+    static boolean accepts(Dial dial, TileEntity target) {
+        if (dial == Dial.CHEMICAL_FLOW) return target instanceof TileEntityPressurizedTube;
+        if (dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) return target instanceof TileEntityUniversalCable;
+        if (dial == Dial.QIO_STORAGE || dial == Dial.QIO_TYPES) return target instanceof IQIOFrequencyHolder;
+        if (dial == Dial.FACTORY_LANES || dial == Dial.FACTORY_CYCLES) return target instanceof TileEntityFactory<?>;
+        if (dial == Dial.ANTIMATTER_RATE)
+            return target instanceof IMultiblock<?> && ((IMultiblock<?>) target).getMultiblock() instanceof SPSMultiblockData;
+        if (target instanceof TileEntityUniversalCable) return false;
+        // Remaining machine-local views share the sampler's security and formation checks.
+        return read(dial, target).available();
+    }
+
     static Reading read(Dial dial, TileEntity target) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
         // Resolve the outer miner casing before checking the controller's security.

@@ -23,8 +23,8 @@ final class NetworkMount extends MachineMount {
     static final PropertyEnum<Clamp> CLAMP = PropertyEnum.create("clamp", Clamp.class);
     private final boolean tube;
 
-    NetworkMount(Instrument instrument, Provider provider, boolean tube, int interval) {
-        super(instrument, provider, interval);
+    NetworkMount(Dial dial, Instrument instrument, Provider provider, boolean tube, int interval) {
+        super(dial, instrument, provider, interval);
         this.tube = tube;
         setDefaultState(getDefaultState().withProperty(CLAMP, Clamp.NONE));
     }

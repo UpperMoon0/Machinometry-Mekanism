@@ -108,8 +108,8 @@ enum Dial {
         com.nstut.machinometry.api.Housing.register(instrument, HousingModels.boxes(instrument.id()));
         Provider provider = (level, pos, side) -> Measurements.read(this, level.getBlockEntity(pos));
         if (this == CHEMICAL_FLOW || this == CABLE_FLOW || this == CABLE_BUFFER) {
-            return new NetworkMount(instrument, provider, this == CHEMICAL_FLOW, this == CABLE_BUFFER ? 10 : 1);
+            return new NetworkMount(this, instrument, provider, this == CHEMICAL_FLOW, this == CABLE_BUFFER ? 10 : 1);
         }
-        return new MachineMount(instrument, provider, unit.endsWith("/t") || this == ANTIMATTER_RATE || this == SPS_PROCESSING ? 1 : 10);
+        return new MachineMount(this, instrument, provider, unit.endsWith("/t") || this == ANTIMATTER_RATE || this == SPS_PROCESSING ? 1 : 10);
     }
 }

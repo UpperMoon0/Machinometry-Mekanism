@@ -25,8 +25,8 @@ final class NetworkMount extends MachineMount {
     private static final Direction[] SIDES = Direction.values();
     private final boolean tube;
 
-    NetworkMount(Instrument instrument, Provider provider, boolean tube, int interval) {
-        super(instrument, provider, interval);
+    NetworkMount(Dial dial, Instrument instrument, Provider provider, boolean tube, int interval) {
+        super(dial, instrument, provider, interval);
         this.tube = tube;
         registerDefaultState(defaultBlockState().setValue(CLAMP, Clamp.NONE));
     }
