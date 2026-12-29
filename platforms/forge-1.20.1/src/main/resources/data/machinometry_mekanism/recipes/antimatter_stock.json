@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "ACS",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "mekanism:ingot_osmium"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "S": {
+      "item": "minecraft:copper_ingot"
+    },
+    "C": {
+      "item": "mekanism:ultimate_control_circuit"
+    },
+    "A": {
+      "item": "mekanism:alloy_atomic"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "item": "machinometry_mekanism:antimatter_stock",
+    "count": 1
+  }
+}

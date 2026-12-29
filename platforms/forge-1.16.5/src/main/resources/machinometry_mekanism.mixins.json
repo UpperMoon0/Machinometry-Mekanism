@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.nstut.machinometry.mekanism.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": ["SpsTransfer", "FusionTransfer", "GeneratorTransfer"],
+  "injectors": { "defaultRequire": 1 }
+}

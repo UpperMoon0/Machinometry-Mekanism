@@ -1,0 +1,85 @@
+plugins { id 'java'; id 'maven-publish'; id 'net.neoforged.moddev' version '2.0.141' }
+group = 'com.nstut'; version = '0.0.1'
+base { archivesName = 'machinometry-mekanism-neoforge-1.21.1' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+sourceSets {
+    main.java.srcDirs += ['../../shared/src/main/java']
+    main.resources.srcDirs += ['../../shared/src/main/resources']
+    test.java.srcDirs += ['../../shared/src/test/java']
+}
+neoForge {
+    version = '21.1.240'
+    runs { client { client() }; server { server() } }
+    mods { machinometry_mekanism { sourceSet sourceSets.main } }
+}
+def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.0')
+def machinometryRepository = providers.gradleProperty('machinometryRepository')
+repositories {
+    if (machinometryRepository.isPresent()) {
+        maven {
+            url = uri(machinometryRepository.get())
+            content { includeGroup 'com.nstut' }
+        }
+    } else {
+        mavenLocal()
+        maven {
+            url = 'https://nstut.cloud/maven'
+            content { includeGroup 'com.nstut' }
+        }
+    }
+    mavenCentral()
+    maven {
+        url = 'https://modmaven.dev/'
+        content { includeGroup 'mekanism' }
+    }
+}
+dependencies {
+    implementation "com.nstut:machinometry-neoforge-1.21.1:${machinometryVersion}@jar"
+    implementation 'mekanism:Mekanism:1.21.1-10.7.20.86'
+    implementation 'mekanism:Mekanism:1.21.1-10.7.20.86:generators'
+    testImplementation platform('org.junit:junit-bom:5.11.4'); testImplementation 'org.junit.jupiter:junit-jupiter' }
+tasks.named('test') { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+jar { manifest { attributes 'Implementation-Version': project.version } }
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifact(tasks.jar)
+            artifact(tasks.sourcesJar)
+            artifactId = base.archivesName.get()
+        }
+    }
+}
+neoForge.runs {
+    gameTestServer {
+        type = "gameTestServer"
+        systemProperty "neoforge.enabledGameTestNamespaces", "machinometry_mekanism"
+        systemProperty "machinometry.testOffsets", providers.gradleProperty("offsetTests").isPresent().toString()
+    }
+}
+if (providers.gradleProperty("gameTests").isPresent()) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    sourceSets.main.java.srcDir '../../shared/src/branch/java'
+    sourceSets.main.java.srcDir '../../shared/src/gametest/java'
+    sourceSets.main.resources.srcDir 'src/gametest/resources'
+}
+if (providers.gradleProperty("factoryBenchmark").isPresent()) {
+    sourceSets.main.java.srcDir 'src/benchmark/java'
+    sourceSets.main.resources.srcDir 'src/benchmark/resources'
+}
+
+jar { from('../../LICENSE') }
+sourcesJar { from('../../LICENSE') }
+
+// Mekanism 10.7 unifies the old gas, pigment, infusion and slurry inventories.
+// Ship block definitions only for the instrument IDs registered on this branch.
+def availableDials = fileTree('src/main/resources/data/machinometry_mekanism/recipe').files.collect { it.name } as Set
+tasks.named('processResources') {
+    exclude { file ->
+        !file.directory && file.path.startsWith('assets/machinometry_mekanism/') &&
+                (file.path.contains('/blockstates/') || file.path.contains('/models/')) &&
+                !file.name.startsWith('network_clamp') &&
+                !availableDials.contains(file.name.replace('_alarm.json', '.json'))
+    }
+}

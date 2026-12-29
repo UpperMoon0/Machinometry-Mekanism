@@ -1,0 +1,56 @@
+package com.nstut.machinometry.mekanism;
+
+import com.nstut.machinometry.api.Instrument;
+import com.nstut.machinometry.api.ProbeBlock;
+import com.nstut.machinometry.api.Provider;
+import mekanism.common.tile.TileEntityBoundingBlock;
+import mekanism.common.tile.machine.TileEntityDigitalMiner;
+import mekanism.common.tile.qio.TileEntityQIOExporter;
+import mekanism.common.tile.qio.TileEntityQIOImporter;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.util.Direction;
+import net.minecraft.item.BlockItemUseContext;
+import net.minecraft.block.BlockState;
+
+/** Keep dedicated service sockets clear. Configurable machine sides remain a player choice. */
+class MachineMount extends ProbeBlock {
+    private final Dial dial;
+
+    public boolean acceptsTarget(net.minecraft.world.server.ServerWorld server, BlockPos pos, Direction face) {
+        return Measurements.accepts(dial, server.getBlockEntity(pos));
+    }
+
+    MachineMount(Dial dial, Instrument instrument, Provider provider, int interval) {
+        super(instrument, provider, interval);
+        this.dial = dial;
+    }
+
+    @Override public BlockState getStateForPlacement(BlockItemUseContext context) {
+        Direction side = context.getClickedFace();
+        BlockPos target = context.getClickedPos().relative(side.getOpposite());
+        return reserved(context.getLevel(), target, side) ? null : super.getStateForPlacement(context);
+    }
+
+    static boolean reserved(World level, BlockPos target, Direction side) {
+        if (!level.hasChunkAt(target)) return true;
+        Object tile = level.getBlockEntity(target);
+        if (tile instanceof TileEntityBoundingBlock) {
+            TileEntityBoundingBlock shell = (TileEntityBoundingBlock) tile;
+            if (!level.hasChunkAt(shell.getMainPos())) return true;
+            tile = shell.getMainTile();
+        }
+        if (tile instanceof TileEntityDigitalMiner) {
+            TileEntityDigitalMiner miner = (TileEntityDigitalMiner) tile;
+            BlockPos center = miner.getBlockPos();
+            Direction back = miner.getDirection().getOpposite();
+            if (side == Direction.UP) return target.equals(center.above());
+            if (side == Direction.DOWN) return target.equals(center);
+            if (side == back) return target.equals(center.above().relative(back));
+            return side.getAxis() != back.getAxis() && target.equals(center.relative(side));
+        }
+        if (tile instanceof TileEntityQIOImporter) return side == ((TileEntityQIOImporter) tile).getDirection().getOpposite();
+        if (tile instanceof TileEntityQIOExporter) return side == ((TileEntityQIOExporter) tile).getDirection().getOpposite();
+        return MekanismMeters.generators && Generators.reserved(tile, side);
+    }
+}

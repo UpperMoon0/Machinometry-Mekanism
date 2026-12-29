@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "circuit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mekanism:elite_control_circuit"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "machinometry_mekanism:fission_temperature",
+      "machinometry_mekanism:fission_burn",
+      "machinometry_mekanism:fission_damage",
+      "machinometry_mekanism:coolant_level",
+      "machinometry_mekanism:coolant_heating",
+      "machinometry_mekanism:nuclear_waste",
+      "machinometry_mekanism:fusion_plasma",
+      "machinometry_mekanism:fusion_injection",
+      "machinometry_mekanism:chemical_production",
+      "machinometry_mekanism:chemical_consumption"
+    ]
+  }
+}

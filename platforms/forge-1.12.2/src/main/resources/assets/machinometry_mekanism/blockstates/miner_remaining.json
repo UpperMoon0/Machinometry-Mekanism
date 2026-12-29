@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "machinometry_mekanism:miner_remaining",
+      "x": 0,
+      "y": 0
+    },
+    "facing=east": {
+      "model": "machinometry_mekanism:miner_remaining",
+      "x": 0,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "machinometry_mekanism:miner_remaining",
+      "x": 0,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "machinometry_mekanism:miner_remaining",
+      "x": 0,
+      "y": 270
+    },
+    "facing=up": {
+      "model": "machinometry_mekanism:miner_remaining",
+      "x": 270,
+      "y": 0
+    },
+    "facing=down": {
+      "model": "machinometry_mekanism:miner_remaining",
+      "x": 90,
+      "y": 0
+    }
+  }
+}

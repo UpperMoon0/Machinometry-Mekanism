@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "circuit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:advanced_control_circuit"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "machinometry_mekanism:cable_flow",
+      "machinometry_mekanism:cable_buffer",
+      "machinometry_mekanism:matrix_capacity",
+      "machinometry_mekanism:matrix_input",
+      "machinometry_mekanism:matrix_output",
+      "machinometry_mekanism:matrix_output_fe",
+      "machinometry_mekanism:generator_output",
+      "machinometry_mekanism:turbine_rotation",
+      "machinometry_mekanism:turbine_production",
+      "machinometry_mekanism:boiler_temperature",
+      "machinometry_mekanism:boiler_rate",
+      "machinometry_mekanism:evaporation_rate"
+    ]
+  }
+}

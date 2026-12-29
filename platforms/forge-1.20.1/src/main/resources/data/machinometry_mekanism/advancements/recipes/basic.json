@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "circuit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:basic_control_circuit"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "machinometry_mekanism:chemical_flow",
+      "machinometry_mekanism:chemical_tank",
+      "machinometry_mekanism:gas_tank",
+      "machinometry_mekanism:infusion_tank",
+      "machinometry_mekanism:pigment_tank",
+      "machinometry_mekanism:slurry_tank",
+      "machinometry_mekanism:radioactive_content",
+      "machinometry_mekanism:factory_power",
+      "machinometry_mekanism:factory_lanes",
+      "machinometry_mekanism:factory_cycles",
+      "machinometry_mekanism:machine_activity",
+      "machinometry_mekanism:miner_remaining"
+    ]
+  }
+}
