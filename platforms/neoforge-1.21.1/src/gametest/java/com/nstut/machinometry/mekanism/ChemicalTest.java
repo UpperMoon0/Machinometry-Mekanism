@@ -149,7 +149,7 @@ public final class ChemicalTest {
         });
     }
 
-    @GameTest(template = "bench", timeoutTicks = 180)
+    @GameTest(template = "bench", timeoutTicks = 320)
     public static void matrixUnits(GameTestHelper helper) {
         IndustrialFixtures.matrix(helper);
     }

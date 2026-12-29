@@ -87,11 +87,26 @@ final class IndustrialFixtures {
         var input = mount(helper, face.east(), Direction.NORTH, Dial.MATRIX_INPUT);
         var output = mount(helper, face.east(2), Direction.NORTH, Dial.MATRIX_OUTPUT);
         var converted = mount(helper, face.east(3), Direction.NORTH, Dial.MATRIX_OUTPUT_FE);
+        // This separate wall panel reads across the room and leaves both ports accessible.
+        var distant = new BlockPos(1, 1, 1);
+        boolean offsets = Boolean.getBoolean("machinometry.testOffsets");
+        if (offsets) helper.setBlock(distant, block(MekanismMeters.ID + ":" + Dial.MATRIX_CAPACITY.path));
+        var panel = offsets ? (ProbeBlockEntity) helper.getBlockEntity(distant) : capacity;
         BigDecimal[] totals = {BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO};
         helper.runAfterDelay(75, () -> {
             var matrix = casing.getMultiblock();
             helper.assertTrue(matrix.isFormed() && matrix.getCellCount() == 1 && matrix.getProviderCount() == 1,
                     "Induction matrix did not form");
+            if (offsets) {
+                // Default builds can still run the adjacent fixture against a pre-link foundation.
+                try {
+                    var bind = ProbeBlockEntity.class.getMethod("bind", BlockPos.class, Direction.class);
+                    helper.assertTrue((boolean) bind.invoke(panel, helper.absolutePos(face), Direction.NORTH),
+                            "Failed to link to formed matrix casing");
+                } catch (ReflectiveOperationException failure) {
+                    throw new IllegalStateException("Expected offset-capable Machinometry", failure);
+                }
+            }
             matrix.getEnergyContainer().insert(matrix.getTransferCap(), Action.SIMULATE, AutomationType.INTERNAL);
             matrix.getEnergyContainer().insert(matrix.getTransferCap(), Action.EXECUTE, AutomationType.INTERNAL);
         });
@@ -100,6 +115,9 @@ final class IndustrialFixtures {
             helper.assertTrue(capacity.reading().available() && capacity.reading().value().signum() > 0
                     && capacity.reading().value().compareTo(new BigDecimal(String.valueOf(matrix.getEnergy()))) == 0,
                     "Stored joules differ from the charged cell");
+            helper.assertTrue(panel.reading().available()
+                    && panel.reading().value().compareTo(capacity.reading().value()) == 0,
+                    "Offset matrix panel and adjacent panel disagree");
             matrix.getEnergyContainer().extract(matrix.getTransferCap(), Action.SIMULATE, AutomationType.INTERNAL);
             matrix.getEnergyContainer().extract(matrix.getTransferCap(), Action.EXECUTE, AutomationType.INTERNAL);
         });
@@ -124,6 +142,21 @@ final class IndustrialFixtures {
         helper.runAfterDelay(150, () -> {
             helper.assertTrue(!capacity.reading().available() && !input.reading().available()
                     && !output.reading().available() && !converted.reading().available(), "Broken matrix retained readings");
+            helper.assertTrue(!panel.reading().available(), "Offset panel kept a stale matrix reading");
+            helper.setBlock(face.above(), block("mekanism:induction_casing"));
+        });
+        helper.runAfterDelay(245, () -> {
+            var matrix = casing.getMultiblock();
+            helper.assertTrue(matrix.isFormed() && panel.reading().available() && input.reading().available()
+                    && output.reading().available() && converted.reading().available(),
+                    "Readings did not recover after reformation");
+            matrix.getEnergyContainer().insert(matrix.getTransferCap(), Action.EXECUTE, AutomationType.INTERNAL);
+        });
+        helper.runAfterDelay(265, () -> {
+            helper.assertTrue(panel.reading().available() && capacity.reading().available()
+                    && panel.reading().value().signum() > 0
+                    && panel.reading().value().compareTo(capacity.reading().value()) == 0,
+                    "Offset panel did not resume after charging the rebuilt matrix");
             helper.succeed();
         });
     }

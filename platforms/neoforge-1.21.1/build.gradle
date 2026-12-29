@@ -55,6 +55,7 @@ neoForge.runs {
     gameTestServer {
         type = "gameTestServer"
         systemProperty "neoforge.enabledGameTestNamespaces", "machinometry_mekanism"
+        systemProperty "machinometry.testOffsets", providers.gradleProperty("offsetTests").isPresent().toString()
     }
 }
 if (providers.gradleProperty("gameTests").isPresent()) {
