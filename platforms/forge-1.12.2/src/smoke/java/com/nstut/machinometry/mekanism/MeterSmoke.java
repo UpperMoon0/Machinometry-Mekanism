@@ -221,6 +221,21 @@ public final class MeterSmoke {
             ProbeBlockEntity targets = (ProbeBlockEntity) level.getTileEntity(miner.north(2));
             if (!targets.reading().available() || targets.reading().value().signum() != 0)
                 throw new AssertionError("Idle miner should have zero targets");
+            // Other multiblocks use the same shell class as the miner.
+            mekanism.common.tile.TileEntityBoundingBlock other = new mekanism.common.tile.TileEntityBoundingBlock() {
+                @Override public net.minecraft.tileentity.TileEntity getMainTile() { return tile; }
+            };
+            other.setWorld(level);
+            if (Measurements.accepts(Dial.MINER_REMAINING, other))
+                throw new AssertionError("Unrelated casing accepted as a miner");
+            net.minecraft.tileentity.TileEntity casing = level.getTileEntity(miner.north());
+            if (!Measurements.accepts(Dial.MINER_REMAINING, casing))
+                throw new AssertionError("Miner casing rejected");
+            ((mekanism.common.security.ISecurityTile) level.getTileEntity(miner)).getSecurity()
+                    .setMode(mekanism.common.security.ISecurityTile.SecurityMode.PRIVATE);
+            if (Measurements.accepts(Dial.MINER_REMAINING, casing)
+                    || Measurements.read(Dial.MINER_REMAINING, casing).available())
+                throw new AssertionError("Private miner exposed through its casing");
             level.setBlockToAir(miner);
             level.setBlockToAir(tank);
         } else if (age == 55) {

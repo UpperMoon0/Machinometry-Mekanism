@@ -45,18 +45,25 @@ final class Measurements {
             Object network = cable.getTransmitter().getTransmitterNetwork();
             return network instanceof EnergyNetwork;
         }
-        if (dial == Dial.MINER_REMAINING)
-            return target instanceof TileEntityDigitalMiner || target instanceof TileEntityBoundingBlock;
+        if (dial == Dial.MINER_REMAINING) return publicMiner(target) != null;
         // Remaining machine-local views share the sampler's security and formation checks.
         return read(dial, target).available();
     }
 
+    private static TileEntityDigitalMiner publicMiner(TileEntity tile) {
+        if (tile == null || tile.isInvalid() || tile.getWorld() == null) return null;
+        // Other machines use the same bounding block. getMainTile checks chunk residency.
+        if (tile instanceof TileEntityBoundingBlock) tile = ((TileEntityBoundingBlock) tile).getMainTile();
+        if (!(tile instanceof TileEntityDigitalMiner) || tile.isInvalid() || tile.getWorld() == null) return null;
+        return SecurityUtils.getSecurity((ISecurityTile) tile, Side.SERVER) == ISecurityTile.SecurityMode.PUBLIC
+                ? (TileEntityDigitalMiner) tile : null;
+    }
+
     static Reading read(Dial dial, TileEntity tile) {
         if (tile == null || tile.isInvalid() || tile.getWorld() == null) return unavailable();
-        // The miner occupies 3 x 2 x 3 blocks. Resolve the outer casing before checking security.
-        if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityBoundingBlock) {
-            tile = ((TileEntityBoundingBlock) tile).getMainTile();
-            if (!(tile instanceof TileEntityDigitalMiner) || tile.isInvalid()) return unavailable();
+        if (dial == Dial.MINER_REMAINING) {
+            TileEntityDigitalMiner miner = publicMiner(tile);
+            return miner == null ? unavailable() : MINER.read(miner, tile.getWorld().getTotalWorldTime());
         }
         // Legacy towers keep a Coord4D on each wall. Never dereference it before
         // checking residency. A rebuilt controller may have dropped this member.
@@ -73,8 +80,6 @@ final class Measurements {
         if (tile instanceof ISecurityTile && SecurityUtils.getSecurity((ISecurityTile) tile, Side.SERVER)
                 != ISecurityTile.SecurityMode.PUBLIC) return unavailable();
         long tick = tile.getWorld().getTotalWorldTime();
-        if (dial == Dial.MINER_REMAINING && tile instanceof TileEntityDigitalMiner)
-            return MINER.read((TileEntityDigitalMiner) tile, tick);
         if (dial == Dial.CHEMICAL_FLOW && tile instanceof TileEntityPressurizedTube) {
             TileEntityPressurizedTube tube = (TileEntityPressurizedTube) tile;
             return tube.getTransmitter().hasTransmitterNetwork()

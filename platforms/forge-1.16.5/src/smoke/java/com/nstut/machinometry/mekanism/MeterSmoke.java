@@ -78,6 +78,9 @@ public final class MeterSmoke {
             ProbeBlockEntity rate = (ProbeBlockEntity) level.getBlockEntity(face.above().north());
             ProbeBlockEntity stock = (ProbeBlockEntity) level.getBlockEntity(face.below().north());
             if (tick == 170) {
+                check(level.getBlockEntity(face) instanceof TileEntitySPSCasing
+                        && !Measurements.accepts(Dial.ANTIMATTER_RATE, level.getBlockEntity(face)),
+                        "Antimatter meter accepted an unformed SPS");
                 check(!feed.reading().available() && !rate.reading().available() && !stock.reading().available()
                         && !progress.reading().available() && !perSecond.reading().available(),
                         "Broken SPS retained readings");
@@ -90,6 +93,8 @@ public final class MeterSmoke {
                     "Missing SPS reading");
             int required = MekanismConfig.general.spsInputPerAntimatter.get();
             if (tick == 80) {
+                check(Measurements.accepts(Dial.ANTIMATTER_RATE, level.getBlockEntity(face)),
+                        "Antimatter meter rejected a formed SPS");
                 TileEntitySPSPort coil = (TileEntitySPSPort) level.getBlockEntity(port);
                 check(data.inputTank.insert(new GasStack(MekanismGases.POLONIUM, required), Action.EXECUTE,
                         AutomationType.EXTERNAL).isEmpty(), "SPS rejected polonium");
@@ -228,6 +233,27 @@ public final class MeterSmoke {
             place(level, miner.north(2), "machinometry_mekanism:miner_remaining");
             place(level, tank, "mekanism:basic_chemical_tank");
             place(level, tank.north(), "machinometry_mekanism:chemical_tank");
+            BlockPos port = machine.north(3);
+            place(level, port, "mekanism:qio_importer");
+            mekanism.common.tile.base.TileEntityMekanism holder =
+                    (mekanism.common.tile.base.TileEntityMekanism) level.getBlockEntity(port);
+            mekanism.common.content.qio.QIOFrequency frequency = new mekanism.common.content.qio.QIOFrequency(
+                    "reload", level.players().get(0).getUUID());
+            frequency.setPublic(true);
+            holder.getFrequencyComponent().setFrequency(mekanism.common.lib.frequency.FrequencyType.QIO, frequency);
+            // A freshly deserialized frequency is a placeholder until the holder ticks.
+            frequency.setValid(false);
+            for (Dial dial : new Dial[]{Dial.QIO_STORAGE, Dial.QIO_TYPES}) {
+                check(!Measurements.accepts(dial, holder) && !Measurements.read(dial, holder).available(),
+                        "Unvalidated QIO frequency exposed by " + dial);
+            }
+            frequency.setValid(true);
+            check(Measurements.accepts(Dial.QIO_STORAGE, holder), "Valid public QIO rejected");
+            frequency.setPublic(false);
+            check(!Measurements.accepts(Dial.QIO_STORAGE, holder), "Private QIO accepted");
+            frequency.setPublic(true);
+            holder.getFrequencyComponent().unsetFrequency(mekanism.common.lib.frequency.FrequencyType.QIO);
+            level.setBlockAndUpdate(port, Blocks.AIR.defaultBlockState());
             place(level, machine, "mekanism:basic_smelting_factory");
             place(level, machine.north(), "machinometry_mekanism:factory_power");
         } else if (age == 5) {
@@ -239,6 +265,10 @@ public final class MeterSmoke {
             check(tile.getGasTank().insert(offer, Action.EXECUTE, AutomationType.EXTERNAL).getAmount() == 5,
                     "Incorrect partial insertion");
             TileEntityFactory<?> factory = (TileEntityFactory<?>) level.getBlockEntity(machine);
+            factory.getSecurity().setMode(mekanism.common.lib.security.SecurityMode.PRIVATE);
+            check(!Measurements.accepts(Dial.FACTORY_CYCLES, factory)
+                    && !Measurements.accepts(Dial.FACTORY_LANES, factory), "Private factory accepted");
+            factory.getSecurity().setMode(mekanism.common.lib.security.SecurityMode.PUBLIC);
             factory.getEnergyContainer().setEnergy(factory.getEnergyContainer().getMaxEnergy());
             factory.getInventorySlots(null).stream().filter(FactoryInputInventorySlot.class::isInstance).limit(2)
                     .forEach(slot -> slot.setStack(new ItemStack(Items.COBBLESTONE)));

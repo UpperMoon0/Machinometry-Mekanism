@@ -45,14 +45,33 @@ final class Measurements {
             new Storage(of(frequency.getTotalItemCount(), frequency.getTotalItemCountCapacity()),
                     of(frequency.getTotalItemTypes(false), frequency.getTotalItemTypeCapacity())));
 
+    private static boolean publicFrequency(QIOFrequency frequency) {
+        return frequency != null && frequency.isValid() && !frequency.isRemoved()
+                && frequency.getSecurity() == SecurityMode.PUBLIC;
+    }
+
     // Network subscriptions and rolling totals must not be started by the target preview.
     static boolean accepts(Dial dial, BlockEntity target) {
+        if (target == null || target.isRemoved() || target.getLevel() == null) return false;
         if (dial == Dial.CHEMICAL_FLOW) return target instanceof TileEntityPressurizedTube;
         if (dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) return target instanceof TileEntityUniversalCable;
-        if (dial == Dial.QIO_STORAGE || dial == Dial.QIO_TYPES) return target instanceof IQIOFrequencyHolder;
-        if (dial == Dial.FACTORY_LANES || dial == Dial.FACTORY_CYCLES) return target instanceof TileEntityFactory<?>;
-        if (dial == Dial.ANTIMATTER_RATE)
-            return target instanceof IMultiblock<?> && ((IMultiblock<?>) target).getMultiblock() instanceof SPSMultiblockData;
+        if (dial == Dial.QIO_STORAGE || dial == Dial.QIO_TYPES) {
+            if (!(target instanceof IQIOFrequencyHolder) || !(target instanceof TileEntityMekanism)) return false;
+            TileEntityMekanism tile = (TileEntityMekanism) target;
+            return Platform.canReport(tile)
+                    && publicFrequency(((IQIOFrequencyHolder) target).getQIOFrequency());
+        }
+        if (dial == Dial.FACTORY_LANES || dial == Dial.FACTORY_CYCLES) {
+            if (!(target instanceof TileEntityFactory<?>)) return false;
+            TileEntityMekanism tile = (TileEntityMekanism) target;
+            return Platform.canReport(tile);
+        }
+        if (dial == Dial.ANTIMATTER_RATE) {
+            // Unformed casings also have SPS data. A formed SPS can link while its rate warms up.
+            if (!(target instanceof IMultiblock<?>) || !(target instanceof TileEntityMekanism)) return false;
+            var data = ((IMultiblock<?>) target).getMultiblock();
+            return data instanceof SPSMultiblockData && data.isFormed() && Platform.canReport((TileEntityMekanism) target);
+        }
         if (target instanceof TileEntityUniversalCable) return false;
         // Remaining machine-local views share the sampler's security and formation checks.
         return read(dial, target).available();
@@ -132,8 +151,7 @@ final class Measurements {
         }
         if (tile instanceof IQIOFrequencyHolder holder) {
             var frequency = holder.getQIOFrequency();
-            if (frequency == null || frequency.isRemoved() || !frequency.isValid()
-                    || frequency.getSecurity() != SecurityMode.PUBLIC) return unavailable();
+            if (!publicFrequency(frequency)) return unavailable();
             return switch (dial) {
                 case QIO_STORAGE -> QIO.read(frequency, tick).items();
                 case QIO_TYPES -> QIO.read(frequency, tick).types();

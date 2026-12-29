@@ -165,6 +165,13 @@ final class IndustrialFixtures {
         BlockPos machine = new BlockPos(1, 1, 1);
         helper.setBlock(machine, block("mekanism:basic_smelting_factory"));
         var factory = (TileEntityFactory<?>) helper.getBlockEntity(machine);
+        for (Dial dial : new Dial[]{Dial.FACTORY_CYCLES, Dial.FACTORY_LANES}) {
+            helper.assertTrue(Measurements.accepts(dial, factory), "Public factory rejected by " + dial);
+            factory.getSecurity().setMode(mekanism.api.security.SecurityMode.PRIVATE);
+            helper.assertTrue(!Measurements.accepts(dial, factory) && !Measurements.read(dial, factory).available(),
+                    "Private factory exposed by " + dial);
+            factory.getSecurity().setMode(mekanism.api.security.SecurityMode.PUBLIC);
+        }
         var cycles = mount(helper, machine, Direction.NORTH, Dial.FACTORY_CYCLES);
         var lanes = mount(helper, machine, Direction.UP, Dial.FACTORY_LANES);
         var power = mount(helper, machine, Direction.EAST, Dial.FACTORY_POWER);
@@ -457,6 +464,8 @@ final class IndustrialFixtures {
         helper.runAfterDelay(80, () -> {
             var data = casing.getMultiblock();
             helper.assertTrue(data.isFormed(), "SPS did not form");
+            helper.assertTrue(Measurements.accepts(Dial.ANTIMATTER_RATE, casing),
+                    "Antimatter meter rejected a formed SPS");
             helper.assertTrue(consumed.reading().available() && made.reading().available(), "Missing SPS hooks");
             charge.supply(data, port, Math.max(1, required / 2));
         });
@@ -492,6 +501,8 @@ final class IndustrialFixtures {
             helper.setBlock(portPos, Blocks.AIR);
         });
         helper.runAfterDelay(170, () -> {
+            helper.assertTrue(helper.getBlockEntity(face) == casing && !Measurements.accepts(Dial.ANTIMATTER_RATE, casing),
+                    "Antimatter meter accepted an unformed SPS");
             helper.assertTrue(!consumed.reading().available() && !made.reading().available()
                     && !stock.reading().available() && !progress.reading().available() && !rate.reading().available(),
                     "Broken SPS retained readings");
