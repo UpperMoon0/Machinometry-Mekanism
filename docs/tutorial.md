@@ -17,7 +17,7 @@ Bring a public tank, a matching gauge and a redstone lamp. A creative tank has n
 | 1.21.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge |
 
 1. Place the first gauge on the tank. An empty, connected tank should show the needle at zero. If the needle is hidden, check the tank’s access settings and the block immediately behind the dial.
-2. Right-click the gauge with an empty hand to open settings. Set the threshold to **50%** and select **Apply** if shown. Place the lamp beside it.
+2. Right-click the gauge to open settings. Set the threshold to **50%** and select **Apply** if shown. Place the lamp beside it.
 3. Feed hydrogen into the tank. The lamp should turn on at half capacity. Drain some hydrogen and watch it turn off.
 
 For a tank that holds 64,000 mB, the lamp comes on at 32,000 mB. A comparator reading the same dial gives **7** at exactly half and **15** at full capacity. The alarm uses the exact fraction before the comparator rounds down.
@@ -44,7 +44,7 @@ Run a smelting factory with cobblestone in two lanes and room for the stone. Mou
 
 On 1.12.2, look for **Factory Lane Gauge** and **Factory Cycle Meter**.
 
-A factory can draw power for many ticks before a cycle finishes. To catch a short pulse, open the cycles meter settings with an empty hand, select latch mode and set the alarm to trigger above zero. If cable flow stays high while the factory draws nothing, check its inputs, output space and redstone mode. Other machines on that cable can account for the flow.
+A factory can draw power for many ticks before a cycle finishes. To catch a short pulse, open the cycles meter settings, select latch mode and set the alarm to trigger above zero. If cable flow stays high while the factory draws nothing, check its inputs, output space and redstone mode. Other machines on that cable can account for the flow.
 
 ## 3. Compare fuel mixing and burn
 

@@ -39,7 +39,7 @@ Hover over the instrument and hold **W** for a Ponder placement lesson or **G** 
 
 1. Craft a Chemical Tank Gauge or, on 1.12.2, a Gas Tank Gauge. The recipe book or a recipe viewer shows the arrangement.
 2. Place the gauge against the side of a public basic chemical tank or a 1.12.2 gas tank. The dial faces away from the tank. Fill it with hydrogen.
-3. Right-click the gauge with an empty hand to open settings. Choose the alarm threshold and which faces send power. Turn the alarm off to keep only the comparator output.
+3. Right-click the gauge to open settings. Choose the alarm threshold and which faces send power. Turn the alarm off to keep only the comparator output.
 4. Connect a comparator for a signal from 0 to 15. The direct redstone signal activates at the threshold, which starts at 100%.
 
 ### Keep service faces open

@@ -18,6 +18,6 @@ Shows coolant heated inside the reactor in mB/t. Output pipes may carry a differ
 
 ## Try it
 
-Right-click the dial with an empty hand to open settings. Set the alarm threshold and choose which faces send power. Turn the alarm off to keep only the comparator output.
+Right-click the dial to open settings. Set the alarm threshold and choose which faces send power. Turn the alarm off to keep only the comparator output.
 
 <Recipe id="machinometry_mekanism:coolant_heating" />

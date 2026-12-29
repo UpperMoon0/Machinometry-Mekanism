@@ -45,7 +45,7 @@ def main():
     prefix = "tooltip." + NAMESPACE + "."
     lang = {prefix + "missing": "Requires Mekanism Generators",
             prefix + "unit": "Display unit: %s",
-            prefix + "alarm": "Right-click with an empty hand to open alarm settings."}
+            prefix + "alarm": "Right-click to open alarm settings."}
     dials = re.findall(r'^    ([A-Z_]+)\("([^"]+)", (\d+)\)', next(SHARED.rglob("Dial.java")).read_text(), re.M)
     assert len(dials) == 39 and set(help_text) == {name.lower() for name, _, _ in dials}
     labels = ("FLOW TANK GAS INFUSE DYE SLURRY RAD SEND BUFFER STORE IN OUT FE GEN TEMP BURN DAMAGE "

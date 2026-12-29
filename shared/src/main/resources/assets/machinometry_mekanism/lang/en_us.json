@@ -1,7 +1,7 @@
 {
   "tooltip.machinometry_mekanism.missing": "Requires Mekanism Generators",
   "tooltip.machinometry_mekanism.unit": "Display unit: %s",
-  "tooltip.machinometry_mekanism.alarm": "Right-click with an empty hand to open alarm settings.",
+  "tooltip.machinometry_mekanism.alarm": "Right-click to open alarm settings.",
   "tooltip.machinometry_mekanism.chemical_flow.mount": "Clip onto the side of a straight Pressurized Tube.",
   "tooltip.machinometry_mekanism.chemical_flow.description": "Counts chemicals accepted across the whole network in mB/t. Branches share one reading.",
   "block.machinometry_mekanism.chemical_flow": "Chemical Network Output Meter",
