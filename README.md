@@ -6,9 +6,23 @@ Mount a gauge on a factory, cable or reactor and see how it is behaving from the
 
 [Build a control panel](docs/tutorial.md) · [Instrument guide](docs/instruments.md) · [Changelog](CHANGELOG.md) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
-![Six working gauges for shaft speed, ME cell occupancy, bytes, crafting CPUs, chemical volume and storage network activity](docs/workshop.png)
+## Chemical buffers
 
-*Create, Applied Energistics 2, Mekanism and Refined Storage instruments running together on NeoForge 1.21.1.*
+Compare three 64,000 mB tanks from the aisle. The oxygen tanks on the ends are a quarter and three quarters full. The hydrogen tank in the middle is half full.
+
+![Chemical buffers](docs/gallery/room.png)
+
+![Chemical Tank Gauges reading 16,000, 32,000 and 48,000 mB](docs/gallery/detail.png)
+
+Right-click the **Chemical Tank Gauge** to open its settings. The screen shown here uses [OpenUI MC](https://github.com/UpperMoon0/OpenUI-MC).
+
+![Chemical Tank Gauge settings in OpenUI MC](docs/gallery/ui.png)
+
+### All 35 instrument faces
+
+*NeoForge 1.21.1. This gallery uses Ponder example readings. The workshop and settings above show live machines.*
+
+![All 35 instrument faces on NeoForge 1.21.1 with Ponder example readings](docs/gallery/faces.png)
 
 ## Installation
 
@@ -63,10 +77,12 @@ Fit a Chemical Network Output Meter to a straight Pressurized Tube, or an Energy
 - **No gas or pigment gauge** — Mekanism 10.7 uses a shared chemical system. Use the Chemical Tank Gauge.
 - **Unexpected feedback** — A direct redstone alarm can affect an adjacent machine configured for redstone control. Disable the alarm or change the machine's control mode.
 
-Distributed under the [MIT license](LICENSE).
-
 ![Induction Matrix with a Matrix Output FE Meter on its front casing](docs/workshop-lesson.png)
 
 ## Computers
 
-Read these instruments from Lua with the optional [Machinometry computer interface](https://github.com/UpperMoon0/Machinometry/blob/feat/integration-api/docs/computers.md). The computer reads the same server sample as the dial.
+Read these instruments from Lua with the optional [Machinometry computer interface](https://github.com/UpperMoon0/Machinometry/blob/main/docs/computers.md). The computer reads the same server sample as the dial.
+
+## License
+
+[GNU General Public License v3.0 only](LICENSE) (GPL-3.0-only).

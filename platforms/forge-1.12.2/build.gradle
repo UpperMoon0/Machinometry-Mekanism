@@ -6,7 +6,7 @@ apply plugin:'net.minecraftforge.gradle'
 apply plugin:'java-library'
 apply plugin:'maven-publish'
 group = 'com.nstut'
-version = '0.0.1'
+version = '0.0.2'
 archivesBaseName = 'machinometry-mekanism-forge-1.12.2'
 sourceCompatibility = targetCompatibility = '1.8'
 compileJava.options.incremental = false
@@ -109,3 +109,7 @@ dependencies { testImplementation 'junit:junit:4.13.2' }
 jar { exclude '**/*Smoke*' }
 compileJava { source file('../../shared/src/main/java/com/nstut/machinometry/mekanism/HousingModels.java') }
 compileJava { source file('../../shared/src/main/java/com/nstut/machinometry/mekanism/OffsetCheck.java') }
+
+tasks.withType(Jar) {
+    from('../../NOTICE')
+}
