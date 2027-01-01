@@ -1,9 +1,9 @@
 modLoader="javafml"
 loaderVersion="[47,)"
-license="MIT"
+license="GPL-3.0-only"
 [[mods]]
 modId="machinometry_mekanism"
-version="0.0.1"
+version="0.0.2"
 displayName="Machinometry: Mekanism"
 logoFile="assets/machinometry_mekanism/logo.png"
 description="Industrial instrumentation for Mekanism machinery, networks and multiblocks."
@@ -25,7 +25,7 @@ side="BOTH"
 [[dependencies.machinometry_mekanism]]
 modId="machinometry"
 mandatory=true
-versionRange="[0.1.0,)"
+versionRange="[0.1.1,)"
 ordering="NONE"
 side="BOTH"
 

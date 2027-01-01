@@ -24,7 +24,7 @@ def verify(addon, upstream):
     with ZipFile(addon) as jar:
         mod = metadata(jar)
         assert mod["mods"][0]["modId"] == "machinometry_mekanism"
-        assert mod["license"] == "MIT"
+        assert mod["license"] == "GPL-3.0-only"
         dependencies = {d["modId"]: d for d in mod["dependencies"]["machinometry_mekanism"]}
         names = jar.namelist()
         assert not any(name.endswith(("BranchSmoke.class", "ChemicalTest.class", "NetworkFixtures.class", "FactoryBenchmark.class", "bench.nbt", "factory.nbt"))
