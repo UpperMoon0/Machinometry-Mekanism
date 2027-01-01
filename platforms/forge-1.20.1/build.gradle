@@ -12,7 +12,7 @@ minecraft {
     runs { client { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } }; server { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } } }
 }
 
-def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.0')
+def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.1')
 def machinometryRepository = providers.gradleProperty('machinometryRepository')
 repositories {
     if (machinometryRepository.isPresent()) {

@@ -30,10 +30,10 @@ This project is in development. The table lists the candidate builds and matchin
 
 | Minecraft | Loader | Java | Machinometry | Mekanism |
 | --- | --- | --- | --- | --- |
-| 1.12.2 | Forge 14.23.5.2864 | 8 | 0.1.0 | 9.8.3.390 |
-| 1.16.5 | Forge 36.2.42 | 8 | 0.1.0 | 10.1.2.457 |
-| 1.20.1 | Forge 47.3.12 | 17 | 0.1.0 | 10.4.16.80 |
-| 1.21.1 | NeoForge 21.1.240 | 21 | 0.1.0 | 10.7.20.86 |
+| 1.12.2 | Forge 14.23.5.2864 | 8 | 0.1.1 | 9.8.3.390 |
+| 1.16.5 | Forge 36.2.42 | 8 | 0.1.1 | 10.1.2.457 |
+| 1.20.1 | Forge 47.3.12 | 17 | 0.1.1 | 10.4.16.80 |
+| 1.21.1 | NeoForge 21.1.240 | 21 | 0.1.1 | 10.7.20.86 |
 
 Install matching builds of [Machinometry](https://github.com/UpperMoon0/Machinometry), [Mekanism](https://modrinth.com/mod/mekanism) and this addon on both server and client. For reactors, turbines and generators, include the matching Mekanism Generators module. The other Machinometry addons are independent.
 

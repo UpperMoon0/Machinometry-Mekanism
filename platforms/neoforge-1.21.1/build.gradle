@@ -12,7 +12,7 @@ neoForge {
     runs { client { client() }; server { server() } }
     mods { machinometry_mekanism { sourceSet sourceSets.main } }
 }
-def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.0')
+def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.1')
 def machinometryRepository = providers.gradleProperty('machinometryRepository')
 repositories {
     if (machinometryRepository.isPresent()) {

@@ -12,7 +12,7 @@ The [official version history](https://modrinth.com/mod/mekanism/versions) and [
 | Fabric 1.21.1 | No official release | No compatible stable port identified. |
 | Fabric or NeoForge 26.1.2 and 26.2 | No official release | No matching Mekanism artifact. A later 26.4.1 alpha cannot establish compatibility. |
 
-All candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.0. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
+All candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.1. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
 
 ```sh
 ./gradlew -p platforms/neoforge-1.21.1 build

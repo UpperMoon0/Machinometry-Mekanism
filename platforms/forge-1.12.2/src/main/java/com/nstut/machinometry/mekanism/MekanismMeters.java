@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Mod(modid = MekanismMeters.ID, name = "Machinometry: Mekanism", version = "0.0.2",
-        dependencies = "required-after:machinometry@[0.1.0,);required-after:mekanism@[1.12.2-9.8.3.390,)",
+        dependencies = "required-after:machinometry@[0.1.1,);required-after:mekanism@[1.12.2-9.8.3.390,)",
         acceptedMinecraftVersions = "[1.12.2]")
 @Mod.EventBusSubscriber(modid = MekanismMeters.ID)
 public final class MekanismMeters {
