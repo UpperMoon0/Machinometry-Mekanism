@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Mod(modid = MekanismMeters.ID, name = "Machinometry: Mekanism", version = "0.0.3",
-        dependencies = "required-after:machinometry@[0.1.1,);required-after:mekanism@[1.12.2-9.8.3.390,)",
+        dependencies = "required-after:machinometry@[0.1.2,);required-after:mekanism@[1.12.2-9.8.3.390,)",
         acceptedMinecraftVersions = "[1.12.2]")
 @Mod.EventBusSubscriber(modid = MekanismMeters.ID)
 public final class MekanismMeters {
@@ -20,7 +20,8 @@ public final class MekanismMeters {
     @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> event) {
         for (Dial dial : Dial.values()) {
             Block meter = dial.create().setRegistryName(ID, dial.path)
-                    .setTranslationKey(ID + "." + dial.path).setCreativeTab(CreativeTabs.REDSTONE);
+                    .setTranslationKey(ID + "." + dial.path);
+            if (((com.nstut.machinometry.api.ProbeBlock) meter).primaryMode()) meter.setCreativeTab(CreativeTabs.REDSTONE);
             event.getRegistry().register(meter);
             BLOCKS.add(meter);
         }

@@ -26,8 +26,7 @@
       "machinometry_mekanism:factory_lanes",
       "machinometry_mekanism:factory_cycles",
       "machinometry_mekanism:machine_activity",
-      "machinometry_mekanism:miner_remaining",
-      "machinometry_mekanism:cycle_chemical_tank"
+      "machinometry_mekanism:miner_remaining"
     ]
   }
 }

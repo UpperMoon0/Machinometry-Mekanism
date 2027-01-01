@@ -26,8 +26,7 @@
       "machinometry_mekanism:turbine_production",
       "machinometry_mekanism:boiler_temperature",
       "machinometry_mekanism:boiler_rate",
-      "machinometry_mekanism:evaporation_rate",
-      "machinometry_mekanism:cycle_matrix_output"
+      "machinometry_mekanism:evaporation_rate"
     ]
   }
 }

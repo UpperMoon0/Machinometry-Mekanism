@@ -34,7 +34,7 @@ repositories {
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
 }
 dependencies {
-    implementation fg.deobf("com.nstut:machinometry-forge-1.12.2:${findProperty('machinometryVersion') ?: '0.1.1'}")
+    implementation fg.deobf("com.nstut:machinometry-forge-1.12.2:${findProperty('machinometryVersion') ?: '0.1.2'}")
     implementation fg.deobf('maven.modrinth:mekanism:KIzASRO5')
     compileOnly fg.deobf('maven.modrinth:mekanism-generators:b84Y8s7p')
     if (project.hasProperty('generators')) runtimeOnly fg.deobf('maven.modrinth:mekanism-generators:b84Y8s7p')
@@ -43,7 +43,7 @@ jar {
     from '../../LICENSE'
     manifest { attributes 'FMLCorePlugin': 'com.nstut.machinometry.mekanism.core.LoadingPlugin', 'FMLCorePluginContainsFMLMod': 'true' }
 }
-def dials = fileTree('src/main/resources/assets/machinometry_mekanism/recipes').files.findAll { !it.name.startsWith('cycle_') }.collect { it.name - '.json' }
+def dials = fileTree('src/main/resources/assets/machinometry_mekanism/recipes').files.collect { it.name - '.json' }
 def workshop = ['assets/machinometry_mekanism/textures/**', 'assets/machinometry_mekanism/logo.png']
 dials.each { meter ->
     workshop.add("assets/machinometry_mekanism/models/item/${meter}.json".toString())

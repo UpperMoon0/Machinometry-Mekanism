@@ -2,11 +2,7 @@
 
 ## 0.0.3 — Unreleased
 
-Added reversible crafting conversions. Placed instruments keep their existing IDs and alarm settings.
-
-- Matrix Output Meter → Matrix Output FE Meter → Matrix Output Meter
-- Antimatter Rate Meter → Chemical Production Meter → Antimatter Rate Meter on versions with both. The shared recipe uses an ultimate control circuit.
-- Chemical Tank → Gas → Infusion → Pigment → Slurry → Chemical Tank on 1.16.5 and 1.20.1. On 1.12.2 cycle between Gas and Infusion. On 1.21.1 use the unified Chemical Tank Gauge.
+Switch related readings in place with a compass. Each mode retains its own alarm. Old variants remain loadable and can be recovered into the primary item. Requires Machinometry 0.1.2. Added clock diagnostics and optional diagnostic labels.
 
 ## 0.0.2
 

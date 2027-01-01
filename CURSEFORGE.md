@@ -20,15 +20,31 @@ Right-click the **Chemical Tank Gauge** to open its settings. The screen shown h
 
 ![All 35 instrument faces on NeoForge 1.21.1 with Ponder example readings](https://raw.githubusercontent.com/UpperMoon0/Machinometry-Mekanism/main/docs/gallery/faces.png)
 
-## Switching readings at the crafting grid
+## Selecting a reading
 
-Craft the first instrument in a row. Place it alone in any crafting grid to get the next one. Repeat to cycle back.
+Craft the first gauge in each row. Right-click it with a **compass** to switch readings in place. Repeat to return to the first. Choose a mode before linking an offset panel. Alarm settings are saved separately. A new alternate mode starts with its alarm off.
 
-- Matrix Output Meter → Matrix Output FE Meter → Matrix Output Meter
-- Antimatter Rate Meter → Chemical Production Meter → Antimatter Rate Meter on versions with both. The shared recipe uses an ultimate control circuit.
-- Chemical Tank → Gas → Infusion → Pigment → Slurry → Chemical Tank on 1.16.5 and 1.20.1. On 1.12.2 cycle between Gas and Infusion. On 1.21.1 use the unified Chemical Tank Gauge.
+- Matrix Output → Matrix Output in FE
+- Antimatter Rate → Chemical Production where both are available. Craft the ultimate circuit version.
+- Chemical Tank → Gas → Infusion → Pigment → Slurry on 1.16.5 and 1.20.1. Use Gas → Infusion on 1.12.2. Use Chemical Tank on 1.21.1.
 
-Existing installations keep their readings and alarms. Conversions create a fresh item. Use an unconfigured spare if you want to preserve a setup.
+Old installations keep their reading and alarm. Craft a spare legacy variant alone to recover the primary gauge. This produces a fresh item.
+
+Requires **Machinometry 0.1.2** or newer. Use a **clock** to inspect recent samples. On the instruments below, use paper named `diagnostic` to pin the result on the face or `live` to restore the raw number. The needle and alarm keep using the live reading.
+
+| Recent measurement | Instrument |
+| --- | --- |
+| Consecutive ticks at zero | Chemical Network Output Meter, Energy Network Output Meter, Matrix Input Meter, Matrix Output Meter, Electrical Generator Output Meter, Estimated Turbine Production Meter, Boiler Rate Meter, Estimated Evaporation Rate Meter, Coolant Heating Meter |
+| Estimated seconds to full at net gain | Chemical Tank Gauge, Nuclear Waste Gauge, QIO Types Gauge |
+| Estimated seconds to zero at net drain | Energy Network Buffer Gauge, Matrix Capacity Gauge, Coolant Level Gauge, Miner Target Count Gauge |
+| Net change per game second | Fission Temperature Gauge, Fission Damage Gauge, Fusion Plasma Gauge, Boiler Temperature Gauge, Antimatter Stock Gauge, QIO Storage Gauge |
+| Drop from the sampled peak | Fission Burn Meter, Turbine Display Rotation Gauge |
+| Changes between consecutive readings | Fusion Injection Setting Meter |
+| Ticks unchanged | SPS Cycle Progress Gauge |
+| Highest sampled value | Factory Power Meter |
+| Percentage of nonzero samples | Machine Activity Gauge |
+
+Only supported instruments appear on each version. Durations cover the current sample window. Forecasts assume the observed net rate continues.
 
 ## Using the instruments
 

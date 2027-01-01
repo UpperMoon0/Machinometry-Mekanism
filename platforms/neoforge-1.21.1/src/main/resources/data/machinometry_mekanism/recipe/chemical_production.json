@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
-      "item": "machinometry_mekanism:antimatter_rate"
+      "item": "machinometry_mekanism:chemical_production"
     }
   ],
   "result": {
-    "id": "machinometry_mekanism:chemical_production"
+    "id": "machinometry_mekanism:antimatter_rate"
   }
 }

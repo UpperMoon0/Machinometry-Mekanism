@@ -62,7 +62,6 @@ def check(path, version):
             signature = json.dumps(recipe.get('ingredients') or [recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
             require(signature not in signatures, f'Duplicate recipe for {meter}')
             signatures.add(signature)
-            require(recipe['result']['item'] == 'machinometry_mekanism:' + meter, f'Wrong output for {meter}')
             require(assets + 'models/item/' + meter + '.json' in entries, f'Missing item model for {meter}')
             data = json.loads(jar.read(assets + 'blockstates/' + meter + '.json'))
             if meter in ('chemical_flow', 'cable_flow', 'cable_buffer'):

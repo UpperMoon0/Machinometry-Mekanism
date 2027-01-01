@@ -1,7 +1,7 @@
 """Generate recipes and language data. Use the foundation workshop for models."""
 import json
 from pathlib import Path
-from mode_recipes import apply_cycles
+from mode_recipes import apply_modes
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,4 +119,4 @@ def main():
 if __name__ == "__main__":
     main()
 
-    apply_cycles(write=True)
+    apply_modes(write=True)

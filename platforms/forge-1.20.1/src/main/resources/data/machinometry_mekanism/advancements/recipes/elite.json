@@ -24,8 +24,7 @@
       "machinometry_mekanism:fusion_plasma",
       "machinometry_mekanism:fusion_injection",
       "machinometry_mekanism:chemical_production",
-      "machinometry_mekanism:chemical_consumption",
-      "machinometry_mekanism:cycle_antimatter_rate"
+      "machinometry_mekanism:chemical_consumption"
     ]
   }
 }

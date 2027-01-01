@@ -12,7 +12,7 @@ The [official version history](https://modrinth.com/mod/mekanism/versions) and [
 | Fabric 1.21.1 | No official release | No compatible stable port identified. |
 | Fabric or NeoForge 26.1.2 and 26.2 | No official release | No matching Mekanism artifact. A later 26.4.1 alpha cannot establish compatibility. |
 
-All candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.1. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
+All candidates depend on the specified Machinometry binary. Use the matching Java toolchain and Gradle wrapper. A local Maven build defaults to version 0.1.2. For a candidate repository, supply `-PmachinometryRepository` and `-PmachinometryVersion` to the platform build.
 
 ```sh
 ./gradlew -p platforms/neoforge-1.21.1 build
@@ -56,6 +56,6 @@ Use `python tools/check_jar.py ADDON.jar MEKANISM.jar GENERATORS.jar` on a relea
 
 ## Checking a legacy release archive
 
-Use `python tools/check_legacy.py 1.12.2 <jar>` or `python tools/check_legacy.py 1.16.5 <jar>` to check the release archive. Supply the path to the reobfuscated binary. Each recipe must point to its registered meter. The checker verifies matching blockstates, item models, block models, custom textures, mod metadata, license and test class exclusion. The 1.16.5 check also requires loot tables.
+Use `python tools/check_legacy.py 1.12.2 <jar>` or `python tools/check_legacy.py 1.16.5 <jar>` to check the release archive. Supply the path to the reobfuscated binary. Recipes must match the source, including legacy recovery recipes that return the primary meter. The checker verifies matching blockstates, item models, block models, custom textures, mod metadata, license and test class exclusion. The 1.16.5 check also requires loot tables.
 
 Add `--world-log <path>` to require the corresponding integrated-world success marker and a clean Gradle shutdown. Keep each launch in its own fresh log.

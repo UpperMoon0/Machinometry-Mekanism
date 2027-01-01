@@ -13,7 +13,7 @@ Bring a public tank, a matching gauge and a redstone lamp. A creative tank has n
 | Minecraft | Tank | Gauge |
 | --- | --- | --- |
 | 1.12.2 | Gas Tank | Gas Tank Gauge |
-| 1.16.5 and 1.20.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge or Gas Tank Gauge |
+| 1.16.5 and 1.20.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge, optionally switched to Gas with a compass |
 | 1.21.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge |
 
 1. Place the first gauge on the tank. An empty, connected tank should show the needle at zero. If the needle is hidden, check the tank’s access settings and the block immediately behind the dial.

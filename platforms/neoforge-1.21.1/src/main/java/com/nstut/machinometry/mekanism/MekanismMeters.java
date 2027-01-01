@@ -31,7 +31,9 @@ public final class MekanismMeters {
 
     private static void tab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().location().toString().equals("minecraft:redstone_blocks")) {
-            ITEMS.getEntries().forEach(item -> event.accept(item.get()));
+            ITEMS.getEntries().forEach(item -> {
+                    if (((com.nstut.machinometry.api.ProbeBlock) ((net.minecraft.world.item.BlockItem) item.get()).getBlock()).primaryMode()) event.accept(item.get());
+                });
         }
     }
 }
