@@ -86,6 +86,7 @@ if (providers.gradleProperty('smoke').isPresent()) {
 }
 dependencies { testImplementation 'junit:junit:4.13.2' }
 
+sourcesJar { from('../../LICENSE') }
 tasks.withType(Jar) {
     from('../../NOTICE')
 }
