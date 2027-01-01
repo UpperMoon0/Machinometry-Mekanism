@@ -7,6 +7,17 @@ sourceSets {
     main.resources.srcDirs += ['../../shared/src/main/resources']
     test.java.srcDirs += ['../../shared/src/test/java']
 }
+// Use Forge's release endpoint for loader libraries before ForgeGradle's default mirror.
+repositories {
+    maven {
+        url = 'https://maven.minecraftforge.net/releases/'
+        content {
+            includeGroup 'net.minecraftforge'
+            includeGroup 'cpw.mods'
+            includeGroup 'org.spongepowered'
+        }
+    }
+}
 minecraft {
     mappings channel: 'official', version: '1.20.1'
     runs { client { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } }; server { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } } }

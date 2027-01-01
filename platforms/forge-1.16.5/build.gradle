@@ -16,6 +16,17 @@ processResources {
         include workshop
     }
 }
+// Use Forge's release endpoint for loader libraries before ForgeGradle's default mirror.
+repositories {
+    maven {
+        url = 'https://maven.minecraftforge.net/releases/'
+        content {
+            includeGroup 'net.minecraftforge'
+            includeGroup 'cpw.mods'
+            includeGroup 'org.spongepowered'
+        }
+    }
+}
 minecraft {
     mappings channel: 'official', version: '1.16.5'
     runs { configureEach { args "--mixin", "machinometry_mekanism.mixins.json" }; client { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } }; server { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } } }
