@@ -27,6 +27,13 @@ def check(path, version):
         def keys(prefix):
             return {Path(name).stem for name in entries if name.startswith(prefix) and name.endswith('.json')}
 
+        source = Path(__file__).resolve().parents[1] / 'platforms' / ('forge-' + version) / 'src/main/resources' / recipes
+        expected_files = {p.stem for p in source.glob('*.json')}
+        require(keys(recipes) == expected_files, 'Packaged recipe IDs differ from source')
+        for name in expected_files:
+            file = name + '.json'
+            require(json.loads(jar.read(recipes + file)) == json.loads((source / file).read_text()),
+                    f'Packaged recipe differs from source for {name}')
         meters = {k for k in keys(recipes) if not k.startswith('cycle_')}
         require(len(meters) == expected, f'Found {len(meters)} recipes instead of {expected}')
         require(meters == keys(assets + 'blockstates/'), 'Blockstates and recipes differ')
