@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "machinometry_mekanism:matrix_output_fe"
+    }
+  ],
+  "result": {
+    "id": "machinometry_mekanism:matrix_output"
+  }
+}

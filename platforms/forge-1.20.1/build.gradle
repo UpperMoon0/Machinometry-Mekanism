@@ -1,5 +1,5 @@
 plugins { id 'java'; id 'maven-publish'; id 'net.minecraftforge.gradle' version '6.0.43' }
-group = 'com.nstut'; version = '0.0.2'
+group = 'com.nstut'; version = '0.0.3'
 base { archivesName = 'machinometry-mekanism-forge-1.20.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(17); withSourcesJar() }
 sourceSets {

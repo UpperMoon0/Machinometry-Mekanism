@@ -27,7 +27,7 @@ def check(path, version):
         def keys(prefix):
             return {Path(name).stem for name in entries if name.startswith(prefix) and name.endswith('.json')}
 
-        meters = keys(recipes)
+        meters = {k for k in keys(recipes) if not k.startswith('cycle_')}
         require(len(meters) == expected, f'Found {len(meters)} recipes instead of {expected}')
         require(meters == keys(assets + 'blockstates/'), 'Blockstates and recipes differ')
         if old:
@@ -52,7 +52,7 @@ def check(path, version):
                 key = 'tooltip.machinometry_mekanism.' + meter + suffix
                 require(language.get(key), f'Missing {key}')
             recipe = json.loads(jar.read(recipes + meter + '.json'))
-            signature = json.dumps([recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
+            signature = json.dumps(recipe.get('ingredients') or [recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
             require(signature not in signatures, f'Duplicate recipe for {meter}')
             signatures.add(signature)
             require(recipe['result']['item'] == 'machinometry_mekanism:' + meter, f'Wrong output for {meter}')

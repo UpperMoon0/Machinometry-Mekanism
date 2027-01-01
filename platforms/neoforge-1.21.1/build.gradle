@@ -1,5 +1,5 @@
 plugins { id 'java'; id 'maven-publish'; id 'net.neoforged.moddev' version '2.0.141' }
-group = 'com.nstut'; version = '0.0.2'
+group = 'com.nstut'; version = '0.0.3'
 base { archivesName = 'machinometry-mekanism-neoforge-1.21.1' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
 sourceSets {

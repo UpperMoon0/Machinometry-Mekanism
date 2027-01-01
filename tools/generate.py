@@ -1,6 +1,7 @@
 """Generate recipes and language data. Use the foundation workshop for models."""
 import json
 from pathlib import Path
+from mode_recipes import apply_cycles
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +109,8 @@ def main():
     })
     for recipe_file in sorted((legacy / "recipes").glob("*.json")):
         dial = recipe_file.stem
+        if dial.startswith("cycle_"):
+            continue
         mount, description = legacy_help[dial]
         entries.extend([prefix + dial + ".mount=" + mount, prefix + dial + ".description=" + description])
     locale.write_text("\n".join(entries) + "\n", encoding="utf8")
@@ -115,3 +118,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    apply_cycles(write=True)

@@ -9,7 +9,7 @@ apply plugin:'net.minecraftforge.gradle'
 apply plugin:'java-library'
 apply plugin:'maven-publish'
 group = 'com.nstut'
-version = '0.0.2'
+version = '0.0.3'
 archivesBaseName = 'machinometry-mekanism-forge-1.12.2'
 sourceCompatibility = targetCompatibility = '1.8'
 compileJava.options.incremental = false
@@ -43,7 +43,7 @@ jar {
     from '../../LICENSE'
     manifest { attributes 'FMLCorePlugin': 'com.nstut.machinometry.mekanism.core.LoadingPlugin', 'FMLCorePluginContainsFMLMod': 'true' }
 }
-def dials = fileTree('src/main/resources/assets/machinometry_mekanism/recipes').files.collect { it.name - '.json' }
+def dials = fileTree('src/main/resources/assets/machinometry_mekanism/recipes').files.findAll { !it.name.startsWith('cycle_') }.collect { it.name - '.json' }
 def workshop = ['assets/machinometry_mekanism/textures/**', 'assets/machinometry_mekanism/logo.png']
 dials.each { meter ->
     workshop.add("assets/machinometry_mekanism/models/item/${meter}.json".toString())

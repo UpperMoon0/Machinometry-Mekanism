@@ -24,6 +24,16 @@ Right-click the **Chemical Tank Gauge** to open its settings. The screen shown h
 
 ![All 35 instrument faces on NeoForge 1.21.1 with Ponder example readings](docs/gallery/faces.png)
 
+## Switching readings at the crafting grid
+
+Craft the first instrument in a row. Place it alone in any crafting grid to get the next one. Repeat to cycle back.
+
+- Matrix Output Meter → Matrix Output FE Meter → Matrix Output Meter
+- Antimatter Rate Meter → Chemical Production Meter → Antimatter Rate Meter on versions with both. The shared recipe uses an ultimate control circuit.
+- Chemical Tank → Gas → Infusion → Pigment → Slurry → Chemical Tank on 1.16.5 and 1.20.1. On 1.12.2 cycle between Gas and Infusion. On 1.21.1 use the unified Chemical Tank Gauge.
+
+Existing installations keep their readings and alarms. Conversions create a fresh item. Use an unconfigured spare if you want to preserve a setup.
+
 ## Installation
 
 This project is in development. The table lists the candidate builds and matching dependencies. Gameplay testing is still in progress.

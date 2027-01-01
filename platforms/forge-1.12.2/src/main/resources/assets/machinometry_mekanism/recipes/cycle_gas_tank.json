@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "machinometry_mekanism:infusion_tank"
+    }
+  ],
+  "result": {
+    "item": "machinometry_mekanism:gas_tank"
+  }
+}
