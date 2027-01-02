@@ -1,6 +1,7 @@
 package com.nstut.machinometry.mekanism;
 
 import com.nstut.machinometry.api.NetworkSamples;
+import com.nstut.machinometry.api.History;
 import com.nstut.machinometry.api.Reading;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.chemical.gas.attribute.GasAttributes.Radiation;
@@ -84,6 +85,10 @@ final class Measurements {
     }
 
     static Reading read(Dial dial, TileEntity target) {
+        return read(dial, target, null);
+    }
+
+    static Reading read(Dial dial, TileEntity target, History history) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
         // Resolve the outer miner casing before checking the controller's security.
         if (dial == Dial.MINER_REMAINING && target instanceof TileEntityBoundingBlock) {
@@ -130,6 +135,8 @@ final class Measurements {
         if (tile instanceof IQIOFrequencyHolder) {
             QIOFrequency qio = ((IQIOFrequencyHolder) tile).getQIOFrequency();
             if (!publicFrequency(qio)) return unavailable();
+            // The same holder can change networks between samples without changing capacity.
+            if (history != null) history.track(qio, null);
             if (dial == Dial.QIO_STORAGE) return STOCK.read(qio, tick);
             if (dial == Dial.QIO_TYPES) return TYPES.read(qio, tick);
         }

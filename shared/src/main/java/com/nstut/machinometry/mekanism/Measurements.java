@@ -1,5 +1,6 @@
 package com.nstut.machinometry.mekanism;
 
+import com.nstut.machinometry.api.History;
 import com.nstut.machinometry.api.Reading;
 import com.nstut.machinometry.api.NetworkSamples;
 import mekanism.common.content.network.EnergyNetwork;
@@ -78,6 +79,10 @@ final class Measurements {
     }
 
     static Reading read(Dial dial, BlockEntity target) {
+        return read(dial, target, null);
+    }
+
+    static Reading read(Dial dial, BlockEntity target, History history) {
         if (target == null || target.isRemoved() || target.getLevel() == null) return unavailable();
         // The miner occupies 3 x 2 x 3 blocks. Resolve a casing before checking controller security.
         if (dial == Dial.MINER_REMAINING && target instanceof mekanism.common.tile.TileEntityBoundingBlock shell) {
@@ -152,6 +157,8 @@ final class Measurements {
         if (tile instanceof IQIOFrequencyHolder holder) {
             var frequency = holder.getQIOFrequency();
             if (!publicFrequency(frequency)) return unavailable();
+            // The same holder can change networks between samples without changing capacity.
+            if (history != null) history.track(frequency, null);
             return switch (dial) {
                 case QIO_STORAGE -> QIO.read(frequency, tick).items();
                 case QIO_TYPES -> QIO.read(frequency, tick).types();
