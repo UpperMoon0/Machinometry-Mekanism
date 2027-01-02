@@ -87,9 +87,9 @@ final class IndustrialFixtures {
         var input = mount(helper, face.east(), Direction.NORTH, Dial.MATRIX_INPUT);
         var output = mount(helper, face.east(2), Direction.NORTH, Dial.MATRIX_OUTPUT);
         var converted = mount(helper, face.east(3), Direction.NORTH, Dial.MATRIX_OUTPUT);
-        converted.cycleMode();
+        converted.selectReading(MekanismMeters.ID + ":" + Dial.MATRIX_OUTPUT_FE.path, false);
         helper.assertTrue(converted.activeProbe() == block(MekanismMeters.ID + ":" + Dial.MATRIX_OUTPUT_FE.path),
-                "Compass did not select MATRIX_OUTPUT_FE");
+                "Reading settings did not select MATRIX_OUTPUT_FE");
         // This separate wall panel reads across the room and leaves both ports accessible.
         var distant = new BlockPos(1, 1, 1);
         boolean offsets = Boolean.getBoolean("machinometry.testOffsets");
@@ -463,9 +463,9 @@ final class IndustrialFixtures {
         var rate = mount(helper, face.west(), Direction.NORTH, Dial.ANTIMATTER_RATE);
         var consumed = mount(helper, face, Direction.NORTH, Dial.CHEMICAL_CONSUMPTION);
         var made = mount(helper, face.above(), Direction.NORTH, Dial.ANTIMATTER_RATE);
-        made.cycleMode();
+        made.selectReading(MekanismMeters.ID + ":" + Dial.CHEMICAL_PRODUCTION.path, false);
         helper.assertTrue(made.activeProbe() == block(MekanismMeters.ID + ":" + Dial.CHEMICAL_PRODUCTION.path),
-                "Compass did not select CHEMICAL_PRODUCTION");
+                "Reading settings did not select CHEMICAL_PRODUCTION");
         var stock = mount(helper, face.below(), Direction.NORTH, Dial.ANTIMATTER_STOCK);
         helper.runAfterDelay(80, () -> {
             var data = casing.getMultiblock();

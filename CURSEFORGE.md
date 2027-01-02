@@ -22,7 +22,7 @@ Right-click the **Chemical Tank Gauge** to open its settings. The screen shown h
 
 ## Selecting a reading
 
-Craft the first gauge in each row. Right-click it with a **compass** to switch readings in place. Repeat to return to the first. Choose a mode before linking an offset panel. Alarm settings are saved separately. A new alternate mode starts with its alarm off.
+Craft the first gauge in each row. Right-click it with an empty hand, open **Readings**, choose a **Measurement** and press **Apply reading**. Choose a mode before linking an offset panel. Alarm settings are saved separately. A new alternate mode starts with its alarm off.
 
 - Matrix Output → Matrix Output in FE
 - Antimatter Rate → Chemical Production where both are available. Craft the ultimate circuit version.
@@ -30,7 +30,7 @@ Craft the first gauge in each row. Right-click it with a **compass** to switch r
 
 Old installations keep their reading and alarm. Craft a spare legacy variant alone to recover the primary gauge. This produces a fresh item.
 
-Requires **Machinometry 0.1.2** or newer. Use a **clock** to inspect recent samples. On the instruments below, use paper named `diagnostic` to pin the result on the face or `live` to restore the raw number. The needle and alarm keep using the live reading.
+Requires **Machinometry 0.1.2** or newer. Open **Readings** in the gauge settings to inspect recent samples. Under **Display**, choose **Diagnostic** or **Live value**, then press **Apply reading**. The Gauge Configurator copies the measurement, display and active alarm to compatible gauges. The needle and alarm keep using the live reading.
 
 | Recent measurement | Instrument |
 | --- | --- |

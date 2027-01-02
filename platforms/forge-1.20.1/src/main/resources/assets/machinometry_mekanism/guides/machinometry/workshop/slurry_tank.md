@@ -10,7 +10,7 @@ item_ids:
 
 # Slurry Tank Gauge
 
-Use a compass on the **Chemical Tank Gauge** to select **Slurry Tank Gauge**.
+Open **Readings** on the **Chemical Tank Gauge** to select **Slurry Tank Gauge**.
 
 <ItemImage id="machinometry_mekanism:slurry_tank" scale="2" />
 

@@ -10,7 +10,7 @@ item_ids:
 
 # Pigment Tank Gauge
 
-Use a compass on the **Chemical Tank Gauge** to select **Pigment Tank Gauge**.
+Open **Readings** on the **Chemical Tank Gauge** to select **Pigment Tank Gauge**.
 
 <ItemImage id="machinometry_mekanism:pigment_tank" scale="2" />
 

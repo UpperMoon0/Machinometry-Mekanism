@@ -10,7 +10,7 @@ item_ids:
 
 # Gas Tank Gauge
 
-Use a compass on the **Chemical Tank Gauge** to select **Gas Tank Gauge**.
+Open **Readings** on the **Chemical Tank Gauge** to select **Gas Tank Gauge**.
 
 <ItemImage id="machinometry_mekanism:gas_tank" scale="2" />
 

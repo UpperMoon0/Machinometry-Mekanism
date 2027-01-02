@@ -10,7 +10,7 @@ item_ids:
 
 # Infusion Tank Gauge
 
-Use a compass on the **Chemical Tank Gauge** to select **Infusion Tank Gauge**.
+Open **Readings** on the **Chemical Tank Gauge** to select **Infusion Tank Gauge**.
 
 <ItemImage id="machinometry_mekanism:infusion_tank" scale="2" />
 

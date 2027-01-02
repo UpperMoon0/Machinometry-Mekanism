@@ -10,7 +10,7 @@ item_ids:
 
 # Chemical Production Meter
 
-Use a compass on the **Antimatter Rate Meter** to select **Chemical Production Meter**.
+Open **Readings** on the **Antimatter Rate Meter** to select **Chemical Production Meter**.
 
 <ItemImage id="machinometry_mekanism:chemical_production" scale="2" />
 

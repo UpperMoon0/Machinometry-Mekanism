@@ -10,7 +10,7 @@ item_ids:
 
 # Matrix Output FE Meter
 
-Use a compass on the **Matrix Output Meter** to select **Matrix Output FE Meter**.
+Open **Readings** on the **Matrix Output Meter** to select **Matrix Output FE Meter**.
 
 <ItemImage id="machinometry_mekanism:matrix_output_fe" scale="2" />
 
