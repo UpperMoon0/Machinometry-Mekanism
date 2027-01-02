@@ -1,6 +1,6 @@
-<img src="shared/src/main/resources/assets/machinometry_mekanism/logo.png" alt="Machinometry Mekanism gauge" width="96" align="right">
-
 # Machinometry: Mekanism
+
+<img src="shared/src/main/resources/assets/machinometry_mekanism/logo.png" alt="Machinometry Mekanism gauge" width="96" align="right">
 
 Mount a gauge on a factory, cable or reactor and see how it is behaving from the factory floor. Compare what an Induction Matrix takes in and sends out, catch a full waste tank or watch a Digital Miner work through its targets.
 
