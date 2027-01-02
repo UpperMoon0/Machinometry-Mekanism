@@ -27,7 +27,14 @@ def check(path, version):
         def keys(prefix):
             return {Path(name).stem for name in entries if name.startswith(prefix) and name.endswith('.json')}
 
-        meters = keys(recipes)
+        source = Path(__file__).resolve().parents[1] / 'platforms' / ('forge-' + version) / 'src/main/resources' / recipes
+        expected_files = {p.stem for p in source.glob('*.json')}
+        require(keys(recipes) == expected_files, 'Packaged recipe IDs differ from source')
+        for name in expected_files:
+            file = name + '.json'
+            require(json.loads(jar.read(recipes + file)) == json.loads((source / file).read_text()),
+                    f'Packaged recipe differs from source for {name}')
+        meters = {k for k in keys(recipes) if not k.startswith('cycle_')}
         require(len(meters) == expected, f'Found {len(meters)} recipes instead of {expected}')
         require(meters == keys(assets + 'blockstates/'), 'Blockstates and recipes differ')
         if old:
@@ -52,10 +59,9 @@ def check(path, version):
                 key = 'tooltip.machinometry_mekanism.' + meter + suffix
                 require(language.get(key), f'Missing {key}')
             recipe = json.loads(jar.read(recipes + meter + '.json'))
-            signature = json.dumps([recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
+            signature = json.dumps(recipe.get('ingredients') or [recipe['key'][c] for c in ''.join(recipe['pattern'])], sort_keys=True)
             require(signature not in signatures, f'Duplicate recipe for {meter}')
             signatures.add(signature)
-            require(recipe['result']['item'] == 'machinometry_mekanism:' + meter, f'Wrong output for {meter}')
             require(assets + 'models/item/' + meter + '.json' in entries, f'Missing item model for {meter}')
             data = json.loads(jar.read(assets + 'blockstates/' + meter + '.json'))
             if meter in ('chemical_flow', 'cable_flow', 'cable_buffer'):

@@ -13,7 +13,7 @@ Bring a public tank, a matching gauge and a redstone lamp. A creative tank has n
 | Minecraft | Tank | Gauge |
 | --- | --- | --- |
 | 1.12.2 | Gas Tank | Gas Tank Gauge |
-| 1.16.5 and 1.20.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge or Gas Tank Gauge |
+| 1.16.5 and 1.20.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge, optionally switched to Gas in **Readings** |
 | 1.21.1 | Chemical Tank holding hydrogen | Chemical Tank Gauge |
 
 1. Place the first gauge on the tank. An empty, connected tank should show the needle at zero. If the needle is hidden, check the tank’s access settings and the block immediately behind the dial.
@@ -48,7 +48,7 @@ A factory can draw power for many ticks before a cycle finishes. To catch a shor
 
 ## 3. Compare fuel mixing and burn
 
-On an existing, formed fusion reactor from Mekanism Generators, place **Chemical Production Meter** and **Chemical Consumption Meter** on separate casing blocks. The first shows D-T fuel mixed in the reactor. The second shows fuel burned, including premixed fuel.
+On an existing, formed fusion reactor from Mekanism Generators, place **Chemical Consumption Meter** on one casing block. On 1.16.5 and newer, place **Antimatter Rate Meter** on another and open **Readings** to select **Chemical Production**. On 1.12.2 place the **Chemical Production Meter** directly. Production shows D-T fuel mixed in the reactor. Consumption shows fuel burned, including premixed fuel.
 
 With an injection setting of 8 mB/t and just 2 mB of tritium available, the reactor can mix at most 4 mB that tick. A burn reading of 7 mB is possible if the fuel tank also supplied premixed fuel. Check the tank before diagnosing an incorrect reading.
 

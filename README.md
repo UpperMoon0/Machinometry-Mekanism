@@ -24,16 +24,42 @@ Right-click the **Chemical Tank Gauge** to open its settings. The screen shown h
 
 ![All 35 instrument faces on NeoForge 1.21.1 with Ponder example readings](docs/gallery/faces.png)
 
+## Selecting a reading
+
+Craft the first gauge in each row. Right-click it with an empty hand, open **Readings**, choose a **Measurement** and press **Apply reading**. Choose a mode before linking an offset panel. Alarm settings are saved separately. A new alternate mode starts with its alarm off.
+
+- Matrix Output → Matrix Output in FE
+- Antimatter Rate → Chemical Production where both are available. Craft the ultimate circuit version.
+- Chemical Tank → Gas → Infusion → Pigment → Slurry on 1.16.5 and 1.20.1. Use Gas → Infusion on 1.12.2. Use Chemical Tank on 1.21.1.
+
+Old installations keep their reading and alarm. Craft a spare legacy variant alone to recover the primary gauge. This produces a fresh item.
+
+Requires **Machinometry 0.1.2** or newer. Open **Readings** in the gauge settings to inspect recent samples. Under **Display**, choose **Diagnostic** or **Live value**, then press **Apply reading**. The Gauge Configurator copies the measurement, display and active alarm to compatible gauges. The needle and alarm keep using the live reading.
+
+| Recent measurement | Instrument |
+| --- | --- |
+| Consecutive ticks at zero | Chemical Network Output Meter, Energy Network Output Meter, Matrix Input Meter, Matrix Output Meter, Electrical Generator Output Meter, Estimated Turbine Production Meter, Boiler Rate Meter, Estimated Evaporation Rate Meter, Coolant Heating Meter |
+| Estimated seconds to full at net gain | Chemical Tank Gauge, Nuclear Waste Gauge, QIO Types Gauge |
+| Estimated seconds to zero at net drain | Energy Network Buffer Gauge, Matrix Capacity Gauge, Coolant Level Gauge, Miner Target Count Gauge |
+| Net change per game second | Fission Temperature Gauge, Fission Damage Gauge, Fusion Plasma Gauge, Boiler Temperature Gauge, Antimatter Stock Gauge, QIO Storage Gauge |
+| Drop from the sampled peak | Fission Burn Meter, Turbine Display Rotation Gauge |
+| Changes between consecutive readings | Fusion Injection Setting Meter |
+| Ticks unchanged | SPS Cycle Progress Gauge |
+| Highest sampled value | Factory Power Meter |
+| Percentage of nonzero samples | Machine Activity Gauge |
+
+Only supported instruments appear on each version. Durations cover the current sample window. Forecasts assume the observed net rate continues.
+
 ## Installation
 
 This project is in development. The table lists the candidate builds and matching dependencies. Gameplay testing is still in progress.
 
 | Minecraft | Loader | Java | Machinometry | Mekanism |
 | --- | --- | --- | --- | --- |
-| 1.12.2 | Forge 14.23.5.2864 | 8 | 0.1.1 | 9.8.3.390 |
-| 1.16.5 | Forge 36.2.42 | 8 | 0.1.1 | 10.1.2.457 |
-| 1.20.1 | Forge 47.3.12 | 17 | 0.1.1 | 10.4.16.80 |
-| 1.21.1 | NeoForge 21.1.240 | 21 | 0.1.1 | 10.7.20.86 |
+| 1.12.2 | Forge 14.23.5.2864 | 8 | 0.1.2 | 9.8.3.390 |
+| 1.16.5 | Forge 36.2.42 | 8 | 0.1.2 | 10.1.2.457 |
+| 1.20.1 | Forge 47.3.12 | 17 | 0.1.2 | 10.4.16.80 |
+| 1.21.1 | NeoForge 21.1.240 | 21 | 0.1.2 | 10.7.20.86 |
 
 Install matching builds of [Machinometry](https://github.com/UpperMoon0/Machinometry), [Mekanism](https://modrinth.com/mod/mekanism) and this addon on both server and client. For reactors, turbines and generators, include the matching Mekanism Generators module. The other Machinometry addons are independent.
 

@@ -1,5 +1,5 @@
 plugins { id 'java'; id 'maven-publish'; id 'net.minecraftforge.gradle' version '6.0.43' }
-group = 'com.nstut'; version = '0.0.2'
+group = 'com.nstut'; version = '0.0.3'
 base { archivesName = 'machinometry-mekanism-forge-1.16.5' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(17); withSourcesJar() }
 def workshop = ['assets/machinometry_mekanism/textures/**', 'assets/machinometry_mekanism/logo.png', 'assets/machinometry_mekanism/lang/**']
@@ -32,7 +32,7 @@ minecraft {
     runs { configureEach { args "--mixin", "machinometry_mekanism.mixins.json" }; client { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } }; server { workingDirectory project.file('run'); mods { machinometry_mekanism { source sourceSets.main } } } }
 }
 
-def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.1')
+def machinometryVersion = providers.gradleProperty('machinometryVersion').getOrElse('0.1.2')
 def machinometryRepository = providers.gradleProperty('machinometryRepository')
 repositories {
     if (machinometryRepository.isPresent()) {

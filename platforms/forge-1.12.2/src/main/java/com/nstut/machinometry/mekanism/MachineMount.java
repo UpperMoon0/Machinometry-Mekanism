@@ -1,5 +1,7 @@
 package com.nstut.machinometry.mekanism;
 
+import com.nstut.machinometry.api.History;
+import com.nstut.machinometry.api.Reading;
 import com.nstut.machinometry.api.Instrument;
 import com.nstut.machinometry.api.ProbeBlock;
 import com.nstut.machinometry.api.Provider;
@@ -15,6 +17,11 @@ class MachineMount extends ProbeBlock {
 
     public boolean acceptsTarget(net.minecraft.world.WorldServer server, BlockPos pos, EnumFacing face) {
         return Measurements.accepts(dial, server.getTileEntity(pos));
+    }
+
+    @Override public Reading sampleTracked(net.minecraft.world.WorldServer server, BlockPos pos,
+                                            EnumFacing face, History history) {
+        return Measurements.read(dial, server.getTileEntity(pos), history);
     }
 
     MachineMount(Dial dial, Instrument instrument, Provider provider, int interval) {

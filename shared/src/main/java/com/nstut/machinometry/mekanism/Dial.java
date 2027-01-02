@@ -112,4 +112,34 @@ enum Dial {
         }
         return new MachineMount(this, instrument, provider, unit.endsWith("/t") || this == ANTIMATTER_RATE || this == SPS_PROCESSING ? 1 : 10);
     }
+
+    static {
+        com.nstut.machinometry.api.ProbeModes.define("machinometry_mekanism",
+                "matrix_output", "matrix_output_fe");
+        com.nstut.machinometry.api.ProbeModes.define("machinometry_mekanism",
+                "antimatter_rate", "chemical_production");
+        com.nstut.machinometry.api.ProbeModes.define("machinometry_mekanism",
+                "chemical_tank", "gas_tank", "infusion_tank", "pigment_tank", "slurry_tank");
+    }
+
+    static {
+        com.nstut.machinometry.api.History.Metric.IDLE.register("machinometry_mekanism",
+                "chemical_flow", "cable_flow", "matrix_input", "matrix_output", "generator_output", "turbine_production", "boiler_rate", "evaporation_rate", "coolant_heating");
+        com.nstut.machinometry.api.History.Metric.FILL.register("machinometry_mekanism",
+                "chemical_tank", "nuclear_waste", "qio_types");
+        com.nstut.machinometry.api.History.Metric.DRAIN.register("machinometry_mekanism",
+                "cable_buffer", "matrix_capacity", "coolant_level", "miner_remaining");
+        com.nstut.machinometry.api.History.Metric.VELOCITY.register("machinometry_mekanism",
+                "fission_temperature", "fission_damage", "fusion_plasma", "boiler_temperature", "antimatter_stock", "qio_storage");
+        com.nstut.machinometry.api.History.Metric.LOSS.register("machinometry_mekanism",
+                "fission_burn", "turbine_rotation");
+        com.nstut.machinometry.api.History.Metric.CHANGES.register("machinometry_mekanism",
+                "fusion_injection");
+        com.nstut.machinometry.api.History.Metric.STABLE.register("machinometry_mekanism",
+                "sps_processing");
+        com.nstut.machinometry.api.History.Metric.PEAK.register("machinometry_mekanism",
+                "factory_power");
+        com.nstut.machinometry.api.History.Metric.DUTY.register("machinometry_mekanism",
+                "machine_activity");
+    }
 }

@@ -16,7 +16,7 @@ final class MeterItem extends BlockItem {
     private final Dial dial;
 
     MeterItem(Block block, Dial dial) {
-        super(block, new Item.Properties().tab(ItemGroup.TAB_REDSTONE));
+        super(block, ((com.nstut.machinometry.api.ProbeBlock) block).primaryMode() ? new Item.Properties().tab(ItemGroup.TAB_REDSTONE) : new Item.Properties());
         this.dial = dial;
     }
 

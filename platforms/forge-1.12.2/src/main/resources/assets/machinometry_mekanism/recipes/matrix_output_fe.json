@@ -1,30 +1,11 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "ICI",
-    "AXA",
-    "IRI"
-  ],
-  "key": {
-    "I": {
-      "item": "mekanism:ingot",
-      "data": 1
-    },
-    "C": {
-      "item": "mekanism:controlcircuit",
-      "data": 0
-    },
-    "A": {
-      "item": "mekanism:enrichedalloy"
-    },
-    "X": {
-      "item": "minecraft:repeater"
-    },
-    "R": {
-      "item": "minecraft:comparator"
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "machinometry_mekanism:matrix_output_fe"
     }
-  },
+  ],
   "result": {
-    "item": "machinometry_mekanism:matrix_output_fe"
+    "item": "machinometry_mekanism:matrix_output"
   }
 }

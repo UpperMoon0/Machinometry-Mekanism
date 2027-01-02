@@ -1,6 +1,7 @@
 """Generate recipes and language data. Use the foundation workshop for models."""
 import json
 from pathlib import Path
+from mode_recipes import apply_modes
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +47,7 @@ def main():
     lang = {prefix + "missing": "Requires Mekanism Generators",
             prefix + "unit": "Display unit: %s",
             prefix + "alarm": "Right-click to open alarm settings."}
-    dials = re.findall(r'^    ([A-Z_]+)\("([^"]+)", (\d+)\)', next(SHARED.rglob("Dial.java")).read_text(), re.M)
+    dials = re.findall(r'^    ([A-Z_]+)\("([^"]+)", (\d+),', next(SHARED.rglob("Dial.java")).read_text(), re.M)
     assert len(dials) == 39 and set(help_text) == {name.lower() for name, _, _ in dials}
     labels = ("FLOW TANK GAS INFUSE DYE SLURRY RAD SEND BUFFER STORE IN OUT FE GEN TEMP BURN DAMAGE "
               "LEVEL HEAT WASTE PLASMA INJECT ROTOR POWER TEMP BOIL EVAP INPUT RATE STOCK "
@@ -108,6 +109,8 @@ def main():
     })
     for recipe_file in sorted((legacy / "recipes").glob("*.json")):
         dial = recipe_file.stem
+        if dial.startswith("cycle_"):
+            continue
         mount, description = legacy_help[dial]
         entries.extend([prefix + dial + ".mount=" + mount, prefix + dial + ".description=" + description])
     locale.write_text("\n".join(entries) + "\n", encoding="utf8")
@@ -115,3 +118,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    apply_modes(write=True)

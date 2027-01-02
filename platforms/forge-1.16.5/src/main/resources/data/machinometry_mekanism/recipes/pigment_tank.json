@@ -1,32 +1,11 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "IGI",
-    "ACS",
-    "IRI"
-  ],
-  "key": {
-    "I": {
-      "item": "mekanism:ingot_osmium"
-    },
-    "G": {
-      "item": "minecraft:glass_pane"
-    },
-    "S": {
-      "item": "minecraft:lapis_lazuli"
-    },
-    "C": {
-      "item": "mekanism:basic_control_circuit"
-    },
-    "A": {
-      "item": "mekanism:alloy_infused"
-    },
-    "R": {
-      "item": "minecraft:comparator"
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "machinometry_mekanism:pigment_tank"
     }
-  },
+  ],
   "result": {
-    "item": "machinometry_mekanism:pigment_tank",
-    "count": 1
+    "item": "machinometry_mekanism:chemical_tank"
   }
 }

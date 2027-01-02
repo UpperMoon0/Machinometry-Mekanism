@@ -1,6 +1,7 @@
 """Check both published resource trees without needing a Minecraft installation."""
 import json
 from pathlib import Path
+from mode_recipes import apply_modes
 
 root = Path(__file__).resolve().parents[1]
 assets = root / "shared/src/main/resources/assets/machinometry_mekanism"
@@ -22,13 +23,14 @@ for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
     neo = platform.startswith("neo")
     recipes = data / ("recipe" if neo else "recipes")
     drops = data / ("loot_table" if neo else "loot_tables") / "blocks"
-    assert len(list(recipes.glob("*.json"))) == count
+    instruments = [p for p in recipes.glob("*.json")]
+    assert len(instruments) == count
     unlocks = data / ("advancement" if neo else "advancements") / "recipes"
     rewards = {recipe for unlock in unlocks.glob("*.json") for recipe in load(unlock)["rewards"]["recipes"]}
     assert rewards == {"machinometry_mekanism:" + recipe.stem for recipe in recipes.glob("*.json")}
     distinct = set()
     shapes = {}
-    for recipe in recipes.glob("*.json"):
+    for recipe in instruments:
         name = recipe.stem
         full = "machinometry_mekanism:" + name
         assert "block." + full.replace(":", ".") in lang
@@ -38,8 +40,8 @@ for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
         assert lang[scene + ".text_1"] == lang[tip + ".mount"] != ""
         assert lang[scene + ".text_2"] == lang[tip + ".description"] != ""
         crafting = load(recipe)
-        assert crafting["result"]["id" if neo else "item"] == full
-        distinct.add(tuple(crafting["key"][key]["item"] for key in "".join(crafting["pattern"])))
+        assert crafting['type'].endswith(('shaped', 'shapeless'))
+        distinct.add((crafting["ingredients"][0]["item"],) if "ingredients" in crafting else tuple(crafting["key"][key]["item"] for key in "".join(crafting["pattern"])))
         assert load(drops / recipe.name)["pools"][0]["entries"][0]["name"] == full
         state = load(assets / "blockstates" / recipe.name)
         model = model_family("machinometry_mekanism:block/" + name)
@@ -73,3 +75,5 @@ for platform, count in (("forge-1.20.1", 39), ("neoforge-1.21.1", 35)):
                     assert (2 if i == 2 else 1) <= start <= end <= (16 if i == 2 else 15)
     assert len(distinct) == count
     print(f"{platform} passed checks for {count} instruments")
+
+apply_modes()
