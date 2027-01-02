@@ -4,6 +4,8 @@
 
 Mount a gauge on a factory, cable or reactor and see how it is behaving from the factory floor. Compare what an Induction Matrix takes in and sends out, catch a full waste tank or watch a Digital Miner work through its targets.
 
+**Mod compatibility** — Install [Machinometry 0.1.2](https://github.com/UpperMoon0/Machinometry/releases/tag/v0.1.2), Mekanism and this add-on for the same Minecraft version and loader. Use CC: Tweaked to read a Matrix gauge from a computer. [Check versions](README.md#installation) · [HUD, computer and display options](https://github.com/UpperMoon0/Machinometry/blob/main/docs/compatibility.md)
+
 [Build a control panel](docs/tutorial.md) · [Instrument guide](docs/instruments.md) · [Changelog](CHANGELOG.md) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
 
 ## Chemical buffers

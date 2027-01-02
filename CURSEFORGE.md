@@ -2,6 +2,8 @@
 
 Follow your factory from pressurized tubes to the Supercritical Phase Shifter with mountable gauges and animated needles. Watch cable deliveries, compare Induction Matrix input with output and monitor a public QIO frequency. Set a redstone warning on reactor damage or use a comparator to track a waste tank.
 
+**Mod compatibility** — Install [Machinometry 0.1.2](https://github.com/UpperMoon0/Machinometry/releases/tag/v0.1.2), Mekanism and this add-on for the same Minecraft version and loader. Use CC: Tweaked to read a Matrix gauge from a computer. [Check versions](https://github.com/UpperMoon0/Machinometry-Mekanism/blob/main/README.md#installation) · [HUD, computer and display options](https://github.com/UpperMoon0/Machinometry/blob/main/docs/compatibility.md)
+
 [![Watch the Machinometry trailer on YouTube](https://i.ytimg.com/vi/eMo6mSLYGQw/maxresdefault.jpg)](https://www.youtube.com/watch?v=eMo6mSLYGQw)
 
 [Watch the Machinometry trailer on YouTube](https://www.youtube.com/watch?v=eMo6mSLYGQw)
