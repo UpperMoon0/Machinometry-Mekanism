@@ -2,6 +2,10 @@
 
 Follow your factory from pressurized tubes to the Supercritical Phase Shifter with mountable gauges and animated needles. Watch cable deliveries, compare Induction Matrix input with output and monitor a public QIO frequency. Set a redstone warning on reactor damage or use a comparator to track a waste tank.
 
+[![Watch the Machinometry trailer on YouTube](https://i.ytimg.com/vi/eMo6mSLYGQw/maxresdefault.jpg)](https://www.youtube.com/watch?v=eMo6mSLYGQw)
+
+[Watch the Machinometry trailer on YouTube](https://www.youtube.com/watch?v=eMo6mSLYGQw)
+
 ## Chemical buffers
 
 Compare three 64,000 mB tanks from the aisle. The oxygen tanks on the ends are a quarter and three quarters full. The hydrogen tank in the middle is half full.
@@ -54,6 +58,10 @@ Requires [Machinometry](https://github.com/UpperMoon0/Machinometry) and [Mekanis
 
 The catalogue follows the installed Mekanism generation. Minecraft 1.12.2 includes 24 instruments and 1.16.5 includes 39. Use the guide to check which chemical, reactor and factory readings your version supports.
 
-[Instrument guide](https://github.com/UpperMoon0/Machinometry-Mekanism/blob/main/docs/instruments.md) · [NsTut Discord](https://discord.gg/4vD9WuT2As)
+## Documentation and support
+
+- [Instrument guide](https://github.com/UpperMoon0/Machinometry-Mekanism/blob/main/docs/instruments.md)
+- [Join the Discord community](https://discord.gg/4vD9WuT2As)
+- [Report bugs on GitHub](https://github.com/UpperMoon0/Machinometry-Mekanism/issues)
 
 [GNU General Public License v3.0 only](https://github.com/UpperMoon0/Machinometry-Mekanism/blob/main/LICENSE)
