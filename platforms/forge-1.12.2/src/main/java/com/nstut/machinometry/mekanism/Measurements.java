@@ -1,5 +1,6 @@
 package com.nstut.machinometry.mekanism;
 
+import com.nstut.machinometry.api.History;
 import com.nstut.machinometry.api.NetworkSamples;
 import com.nstut.machinometry.api.Reading;
 import mekanism.common.base.IActiveState;
@@ -60,6 +61,10 @@ final class Measurements {
     }
 
     static Reading read(Dial dial, TileEntity tile) {
+        return read(dial, tile, null);
+    }
+
+    static Reading read(Dial dial, TileEntity tile, History history) {
         if (tile == null || tile.isInvalid() || tile.getWorld() == null) return unavailable();
         if (dial == Dial.MINER_REMAINING) {
             TileEntityDigitalMiner miner = publicMiner(tile);
@@ -82,8 +87,10 @@ final class Measurements {
         long tick = tile.getWorld().getTotalWorldTime();
         if (dial == Dial.CHEMICAL_FLOW && tile instanceof TileEntityPressurizedTube) {
             TileEntityPressurizedTube tube = (TileEntityPressurizedTube) tile;
-            return tube.getTransmitter().hasTransmitterNetwork()
-                    ? GAS.read(tube.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+            if (!tube.getTransmitter().hasTransmitterNetwork()) return unavailable();
+            GasNetwork network = tube.getTransmitter().getTransmitterNetwork();
+            if (history != null) history.trackNetwork(network);
+            return GAS.read(network, tick);
         }
         if ((dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) && tile instanceof TileEntityTransmitter<?, ?, ?>) {
             // The concrete cable implements optional RF interfaces. Only resolve its network.
@@ -91,6 +98,7 @@ final class Measurements {
             if (!cable.getTransmitter().hasTransmitterNetwork()) return unavailable();
             Object network = cable.getTransmitter().getTransmitterNetwork();
             if (!(network instanceof EnergyNetwork)) return unavailable();
+            if (history != null) history.trackNetwork(network);
             return (dial == Dial.CABLE_FLOW ? FLOW : BUFFER).read((EnergyNetwork) network, tick);
         }
         if (dial == Dial.GAS_TANK && tile instanceof TileEntityGasTank) {

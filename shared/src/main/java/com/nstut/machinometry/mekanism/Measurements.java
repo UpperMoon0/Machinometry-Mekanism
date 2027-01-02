@@ -92,13 +92,17 @@ final class Measurements {
         long tick = target.getLevel().getGameTime();
         if (target instanceof TileEntityPressurizedTube tube && dial == Dial.CHEMICAL_FLOW) {
             var transmitter = tube.getTransmitter();
-            return transmitter.hasTransmitterNetwork()
-                    ? Platform.FLOW.read(transmitter.getTransmitterNetwork(), tick) : unavailable();
+            if (!transmitter.hasTransmitterNetwork()) return unavailable();
+            var network = transmitter.getTransmitterNetwork();
+            if (history != null) history.trackNetwork(network);
+            return Platform.FLOW.read(network, tick);
         }
         if (target instanceof TileEntityUniversalCable cable) {
             var transmitter = cable.getTransmitter();
             if (!transmitter.hasTransmitterNetwork()) return unavailable();
-            var cableState = CABLE.read(transmitter.getTransmitterNetwork(), tick);
+            var network = transmitter.getTransmitterNetwork();
+            if (history != null) history.trackNetwork(network);
+            var cableState = CABLE.read(network, tick);
             return switch (dial) {
                 case CABLE_FLOW -> cableState.sent();
                 case CABLE_BUFFER -> cableState.buffer();
@@ -158,7 +162,7 @@ final class Measurements {
             var frequency = holder.getQIOFrequency();
             if (!publicFrequency(frequency)) return unavailable();
             // The same holder can change networks between samples without changing capacity.
-            if (history != null) history.track(frequency, null);
+            if (history != null) history.trackNetwork(frequency);
             return switch (dial) {
                 case QIO_STORAGE -> QIO.read(frequency, tick).items();
                 case QIO_TYPES -> QIO.read(frequency, tick).types();

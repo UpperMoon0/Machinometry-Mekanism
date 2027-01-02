@@ -98,13 +98,17 @@ final class Measurements {
         long tick = target.getLevel().getGameTime();
         if (dial == Dial.CHEMICAL_FLOW && target instanceof TileEntityPressurizedTube) {
             TileEntityPressurizedTube tube = (TileEntityPressurizedTube) target;
-            return tube.getTransmitter().hasTransmitterNetwork()
-                    ? FLOW.read(tube.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+            if (!tube.getTransmitter().hasTransmitterNetwork()) return unavailable();
+            BoxedChemicalNetwork network = tube.getTransmitter().getTransmitterNetwork();
+            if (history != null) history.trackNetwork(network);
+            return FLOW.read(network, tick);
         }
         if ((dial == Dial.CABLE_BUFFER || dial == Dial.CABLE_FLOW) && target instanceof TileEntityUniversalCable) {
             TileEntityUniversalCable cable = (TileEntityUniversalCable) target;
-            return cable.getTransmitter().hasTransmitterNetwork()
-                    ? (dial == Dial.CABLE_FLOW ? EMISSION : BUFFER).read(cable.getTransmitter().getTransmitterNetwork(), tick) : unavailable();
+            if (!cable.getTransmitter().hasTransmitterNetwork()) return unavailable();
+            EnergyNetwork network = cable.getTransmitter().getTransmitterNetwork();
+            if (history != null) history.trackNetwork(network);
+            return (dial == Dial.CABLE_FLOW ? EMISSION : BUFFER).read(network, tick);
         }
         if (!(target instanceof TileEntityMekanism)) return unavailable();
         TileEntityMekanism tile = (TileEntityMekanism) target;
@@ -136,7 +140,7 @@ final class Measurements {
             QIOFrequency qio = ((IQIOFrequencyHolder) tile).getQIOFrequency();
             if (!publicFrequency(qio)) return unavailable();
             // The same holder can change networks between samples without changing capacity.
-            if (history != null) history.track(qio, null);
+            if (history != null) history.trackNetwork(qio);
             if (dial == Dial.QIO_STORAGE) return STOCK.read(qio, tick);
             if (dial == Dial.QIO_TYPES) return TYPES.read(qio, tick);
         }
